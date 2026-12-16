@@ -32,6 +32,11 @@
       "id": "wear/No39-lesson",
       "reason": "パーツの位置合わせで、上げた手と首の位置を誤認。",
       "resolution": "首の座標を個別に補正し、書き出し後に確認済み。"
+    },
+    {
+      "id": "自由シャッフル",
+      "reason": "パーツ(後ろ髪・服・顔)を組み合わせると、表情や顔パーツの配置が崩れ、白い服から後ろ髪が透けるなど、図鑑のイラストとキャラクターデザインが合わなかった。",
+      "resolution": "自由シャッフルとパーツ画像(assets/parts.js、assets/images/parts/)を削除し、属性ミックスは描き下ろしの一枚絵だけを表示するようにした。"
     }
   ],
   "unresolvedFailures": [],
@@ -260,108 +265,5 @@
       "original": "私服",
       "alternative": "制服"
     }
-  ],
-  "parts": {
-    "base": "assets/images/parts/",
-    "format": "WebP",
-    "files": 456,
-    "hairstyles": 50,
-    "expressions": 30,
-    "defaultFaces": 1500,
-    "irisColors": 23,
-    "colorExpressionVariants": 644,
-    "faceAccessories": 6,
-    "outfits": 102,
-    "posesPerOutfit": 2,
-    "bodyImages": 204,
-    "filenamePatterns": {
-      "hair": "hair/No{no}.webp",
-      "faceBase": "hair/No{no}-face.webp",
-      "defaultFaceSheet": "heads/No{no}.webp",
-      "colorSheet": "irises/{color}.webp",
-      "accessory": "detail/{accessory}.webp",
-      "outfitA": "wear/{outfitId}.webp",
-      "outfitB": "pose/{outfitId}.webp"
-    },
-    "outfitId": "既存のコーデ画像のファイル名から .webp を除いたもの。立ち姿の選択順は assets/parts.js で性格ごとに設定。",
-    "sheets": {
-      "columns": 6,
-      "rows": 5,
-      "cellWidth": 336,
-      "cellHeight": 332,
-      "irisCellWidth": 288,
-      "irisCellHeight": 116,
-      "order": "左上から行優先。性格 No01〜14 の表情1、次に No01〜14 の表情2、最後に目を閉じた微笑みと笑顔。"
-    },
-    "irisColorIds": [
-      "青",
-      "薄紫",
-      "オレンジ",
-      "紫",
-      "ローズピンク",
-      "青緑",
-      "ワインレッド",
-      "琥珀色",
-      "赤",
-      "水色",
-      "緑",
-      "ピンク",
-      "青みがかったグレー",
-      "深紅",
-      "ブラウン",
-      "オリーブグリーン",
-      "深緑",
-      "金色",
-      "マゼンタ",
-      "コーラル",
-      "若草色",
-      "ローズ",
-      "ターコイズ"
-    ],
-    "accessoryIds": [
-      "黒縁メガネ",
-      "丸メガネ",
-      "赤縁メガネ",
-      "金縁の丸メガネ",
-      "黒い眼帯",
-      "頬の絆創膏"
-    ],
-    "notes": "輪郭・前髪・目鼻・口を一緒に仕上げた50髪型×30表情の1,500通り。瞳の色を指定した場合のみ虹彩を差し替える。最後の2表情は閉じ目なので色の差し替えは不要。",
-    "placement": "顔の位置は後ろ髪とあごを基準に固定。eyeAnchors は瞳とアクセサリーの横位置・あごからの高さ・倍率。自由コーデの全身画像は選択時に組み合わせ、表示と保存に同じPNGを使用。",
-    "expressionRevision": {
-      "sourceSheets": 7,
-      "expressionsPerSheet": 4,
-      "updatedFaceSheets": 50,
-      "updatedJawOverlays": 50,
-      "updatedIrisSheets": 23,
-      "unresolvedFailures": []
-    },
-    "contourRevision": {
-      "version": 3,
-      "hairstyles": 50,
-      "expressions": 28,
-      "adjustedCombinations": 1400,
-      "issues": [
-        {
-          "id": "No05",
-          "reason": "流した前髪の境目で一部の表情の虹彩が欠けた。",
-          "resolution": "前髪の下端に合わせて位置を補正。"
-        }
-      ],
-      "unresolvedFailures": []
-    },
-    "portraitRevision": {
-      "version": 4,
-      "sourceSheets": 5,
-      "expressionsPerSheet": 6,
-      "headSheets": 50,
-      "optionalIrisSheets": 23,
-      "previousSheets": [
-        "faces/No{no}.webp",
-        "eyes/{color}.webp",
-        "hair/No{no}-face.webp"
-      ],
-      "unresolvedFailures": []
-    }
-  }
+  ]
 }
