@@ -287,21 +287,31 @@
     "filenamePatterns": {
       "hair": "hair/No{no}.webp",
       "faceBase": "hair/No{no}-face.webp",
-      "defaultFaceSheet": "heads/No{no}.webp",
-      "colorSheet": "irises/{color}.webp",
+      "defaultFaceSheet": "faces/No{no}.webp",
+      "closedEyeFaceSheet": "heads/No{no}.webp",
+      "colorSheet": "eyes/{color}.webp",
       "accessory": "detail/{accessory}.webp",
       "outfitA": "wear/{outfitId}.webp",
       "outfitB": "pose/{outfitId}.webp"
     },
     "outfitId": "既存のコーデ画像のファイル名から .webp を除いたもの。立ち姿の選択順は assets/parts.js で性格ごとに設定。",
     "sheets": {
-      "columns": 6,
-      "rows": 5,
-      "cellWidth": 336,
-      "cellHeight": 332,
-      "irisCellWidth": 288,
-      "irisCellHeight": 116,
-      "order": "左上から行優先。性格 No01〜14 の表情1、次に No01〜14 の表情2、最後に目を閉じた微笑みと笑顔。"
+      "columns": 7,
+      "rows": 4,
+      "cellWidth": 300,
+      "cellHeight": 300,
+      "order": "左上から行優先。性格 No01〜14 の表情1、次に No01〜14 の表情2。瞳の色のシート(eyes/)も同じ配置。",
+      "closedEyes": {
+        "columns": 6,
+        "rows": 5,
+        "cellWidth": 336,
+        "cellHeight": 332,
+        "cells": [
+          28,
+          29
+        ],
+        "note": "heads/ は前髪・顔と一緒に描いた表情。目を閉じた微笑みと笑顔の2マスだけを使用。"
+      }
     },
     "irisColorIds": [
       "青",
@@ -336,8 +346,8 @@
       "黒い眼帯",
       "頬の絆創膏"
     ],
-    "notes": "輪郭・前髪・目鼻・口を一緒に仕上げた50髪型×30表情の1,500通り。瞳の色を指定した場合のみ虹彩を差し替える。最後の2表情は閉じ目なので色の差し替えは不要。",
-    "placement": "顔の位置は後ろ髪とあごを基準に固定。eyeAnchors は瞳とアクセサリーの横位置・あごからの高さ・倍率。自由コーデの全身画像は選択時に組み合わせ、表示と保存に同じPNGを使用。",
+    "notes": "髪型ごとに描いた28表情(faces/)を、前髪の下の顔(hair/No{no}-face.webp)に重ねる。目を閉じた2表情は heads/ の該当マスを使用。瞳の色を指定した場合は eyes/ の同じマスを重ねる。目を閉じた表情は色の差し替え不要。",
+    "placement": "顔の位置は後ろ髪とあごを基準に固定。faceFit は表情シートの目の高さ・幅・高さ・横位置で、メガネなどのアクセサリーも同じ基準。頭の倍率は .765(小さめの髪型は .73)。自由コーデの全身画像は選択時に組み合わせ、表示と保存に同じPNGを使用。",
     "expressionRevision": {
       "sourceSheets": 7,
       "expressionsPerSheet": 4,
@@ -372,6 +382,15 @@
         "hair/No{no}-face.webp"
       ],
       "unresolvedFailures": []
+    },
+    "faceRevision": {
+      "version": 5,
+      "reason": "heads/ の0〜27番は目が小さく細めで表情も弱く、図鑑のイラストと顔の雰囲気・目鼻口のバランスが合わなかった。",
+      "resolution": "0〜27番は faces/ と eyes/ のシートに戻し、目を閉じた28・29番だけ heads/ を使用。頭の倍率を .713(.685)から .765(.73)に戻し、拡大表示の範囲も合わせた。",
+      "unusedSheets": [
+        "irises/{color}.webp",
+        "heads/No{no}.webp の0〜27番"
+      ]
     }
   }
 }

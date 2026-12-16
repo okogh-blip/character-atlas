@@ -77,45 +77,52 @@ window.AtlasParts=(()=>{
     const index=alternate?1-first:first;
     return {path:(index?'pose/':'wear/')+item, note:gestures[pair[index]]};
   }
-  // Each tile already contains the fringe, forehead, eyes, nose, cheeks,
-  // mouth and jaw. Only optional iris tints and glasses need an eye anchor.
-  // [bridge x, eye height above chin, scale of the original iris artwork].
-  const eyeAnchors=[
-    [4.5,69,0.361], [0.5,71,0.361], [0.5,70,0.357], [0.5,72,0.357], [2.5,64.5,0.337],
-    [1,71,0.364], [0,71,0.364], [-0.5,70,0.357], [0,70,0.357], [4,69,0.364],
-    [3,72,0.361], [0.5,72,0.364], [1.5,71,0.354], [-1,71,0.351], [0.5,71,0.354],
-    [4,70,0.357], [8,71,0.354], [1.5,71,0.351], [1,68,0.331], [-0.5,71,0.357],
-    [0.5,72,0.354], [1,72,0.361], [-0.5,71,0.347], [-0.5,71,0.354], [1,71,0.357],
-    [1,71,0.361], [0.5,70,0.347], [1,72,0.364], [0.5,73,0.357], [0,71,0.357],
-    [1.5,73,0.371], [0,72,0.364], [-1,71,0.367], [1,73,0.371], [-0.5,73,0.371],
-    [0.5,71,0.361], [0.5,68.5,0.351], [1.5,71,0.364], [0.5,71,0.367], [2,71,0.371],
-    [1,71,0.357], [1.5,69,0.341], [2,72,0.367], [0.5,72,0.367], [0,74,0.364],
-    [0,71,0.361], [4.5,72,0.364], [-7.5,73,0.357], [0.5,71,0.344], [0.5,70,0.341]
+  // Expressions are painted per hairstyle on sheets of 7 x 4 cells of
+  // 300x300, drawn over the blank face under the fringe (hair/NoXX-face).
+  // These coordinates must match the face sheets. Each entry gives the
+  // eye line above the chin, width and height percentages, and the midpoint
+  // of the cheeks relative to the chin. Accessories use the same anchor.
+  const faceFit=[
+    [73,108,108,4.5], [75,108,106,0.5], [74,107,109,0.5], [77,107,110,0.5], [66,101,106,2.5],
+    [76,109,110,1], [75,109,107,0], [74,107,107,-0.5], [74,107,109,0], [73,109,109,4],
+    [77,108,107,3], [77,109,109,0.5], [76,106,110,1.5], [76,105,108,-1], [75,106,109,0.5],
+    [74,107,110,4], [75,106,108,8], [76,105,106,1.5], [72,99,106,1], [75,107,110,-0.5],
+    [77,106,106,0.5], [77,108,109,1], [76,104,105,-0.5], [76,106,107,-0.5], [76,107,109,1],
+    [76,108,107,1], [74,104,105,0.5], [77,109,109,1], [78,107,107,0.5], [75,107,108,0],
+    [78,111,108,1.5], [77,109,109,0], [76,110,110,-1], [78,111,108,1], [78,111,109,-0.5],
+    [75,108,109,0.5], [73,105,107,0.5], [76,109,110,1.5], [75,110,110,0.5], [76,111,110,2],
+    [76,107,109,1], [73,102,106,1.5], [77,110,107,2], [77,110,110,0.5], [79,109,106,0],
+    [76,108,110,0], [77,109,108,4.5], [78,107,107,-7.5], [76,103,107,0.5], [74,102,107,0.5]
   ];
-  const columns=6;
   function layers(m){
     const id=+m.face.no, head='No'+pad(id), slot=m.expression;
-    const scale=[4,9,20,21,24,25,31,33,34,37,39,49].includes(id) ? .685 : .713;
+    const scale=[4,9,20,21,24,25,31,33,34,37,39,49].includes(id) ? .73 : .765;
     const angle=moods[+m.person.no-1][2+m.poseIndex]*.65;
     const stack=[];
-    function add(path,x,y,w,h,{sw=w,sh=h,tile=0,flip=false,body=false}={}){
+    function add(path,x,y,w,h,{sw=w,sh=h,columns=1,tile=0,flip=false,body=false}={}){
       stack.push({path:base+path+'.webp',x,y,w,h,sw,sh,flip,body,
         sx:tile%columns*sw,sy:Math.floor(tile/columns)*sh});
     }
     add('hair/'+head,-226,-340,452,696);
     add(m.stance.path,0,0,width,height,{body:true});
-    add('heads/'+head,-84,-150,168,166,{sw:336,sh:332,tile:slot});
-    const [cx,ey,s]=eyeAnchors[id-1];
-    if(m.customEyes&&slot<28){
-      const color=tones.indexOf(m.face.eyes.split('の')[0])+1;
-      // Pixel centers on the tint sheets align with the painted eye anchors.
-      add('irises/'+pad(color),cx-144.5*s,-ey-58.5*s,288*s,116*s,{sw:288,sh:116,tile:slot});
+    const [ey,wide,tall,dx]=faceFit[id-1];
+    if(slot<28){
+      const w=120*wide/100, h=120*tall/100, x=dx-w/2, y=-ey-52*tall/100;
+      const cell={sw:300,sh:300,columns:7,tile:slot};
+      add('hair/'+head+'-face',-84,-150,168,166);
+      add('faces/'+head,x,y,w,h,cell);
+      if(m.customEyes){
+        const color=tones.indexOf(m.face.eyes.split('の')[0])+1;
+        add('eyes/'+pad(color),x,y,w,h,cell);
+      }
+    }else{
+      // The two closed-eye smiles are painted together with the fringe.
+      add('heads/'+head,-84,-150,168,166,{sw:336,sh:332,columns:6,tile:slot});
     }
     const prop=m.ornament;
     if(prop){
-      const factor=s*(prop<=4?2.57:2.73);
-      add('detail/'+pad(prop),cx-84*factor,-ey-65*factor,
-        168*factor,144*factor,{sw:168,sh:144,flip:prop===5&&[5,19,27].includes(slot)});
+      add('detail/'+pad(prop),dx-84,-ey-65,168,144,
+        {flip:prop===5&&[5,19,27].includes(slot)});
     }
     return {stack,angle,scale};
   }
@@ -189,7 +196,7 @@ window.AtlasParts=(()=>{
       this.resizeObserver=new ResizeObserver(entries=>{
         const {width:w,height:h}=entries[0].contentRect;
         this.style.setProperty('--fit',Math.min(w/width,h/height));
-        this.style.setProperty('--close',Math.min(w,h)/(this.classList.contains('inset')?145:258));
+        this.style.setProperty('--close',Math.min(w,h)/(this.classList.contains('inset')?156:277));
       });
       this.resizeObserver.observe(this);
     }
