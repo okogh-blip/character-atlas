@@ -1,9 +1,9 @@
 {
-  "portraits": 130,
+  "portraits": 158,
   "outfitIllustrations": 102,
   "baseImagesReused": 50,
   "newOutfitImages": 52,
-  "mixIllustrations": 28,
+  "mixIllustrations": 56,
   "filenamePatterns": {
     "original": "assets/images/No{no}.webp",
     "alternative": "assets/images/No{no}-{variant}.webp",
@@ -147,6 +147,118 @@
       "wardrobe": "48",
       "original": "制服",
       "alternative": "私服"
+    },
+    {
+      "id": "Mix15",
+      "personality": "03",
+      "hairAndEyes": "37",
+      "wardrobe": "30",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix16",
+      "personality": "09",
+      "hairAndEyes": "31",
+      "wardrobe": "21",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix17",
+      "personality": "01",
+      "hairAndEyes": "20",
+      "wardrobe": "07",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix18",
+      "personality": "02",
+      "hairAndEyes": "04",
+      "wardrobe": "19",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix19",
+      "personality": "04",
+      "hairAndEyes": "16",
+      "wardrobe": "26",
+      "original": "部活",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix20",
+      "personality": "05",
+      "hairAndEyes": "08",
+      "wardrobe": "32",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix21",
+      "personality": "06",
+      "hairAndEyes": "02",
+      "wardrobe": "06",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix22",
+      "personality": "07",
+      "hairAndEyes": "10",
+      "wardrobe": "41",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix23",
+      "personality": "08",
+      "hairAndEyes": "05",
+      "wardrobe": "08",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix24",
+      "personality": "10",
+      "hairAndEyes": "18",
+      "wardrobe": "28",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix25",
+      "personality": "11",
+      "hairAndEyes": "29",
+      "wardrobe": "47",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix26",
+      "personality": "12",
+      "hairAndEyes": "15",
+      "wardrobe": "45",
+      "original": "制服",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix27",
+      "personality": "13",
+      "hairAndEyes": "33",
+      "wardrobe": "05",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix28",
+      "personality": "14",
+      "hairAndEyes": "32",
+      "wardrobe": "04",
+      "original": "私服",
+      "alternative": "制服"
     }
   ],
   "parts": {
