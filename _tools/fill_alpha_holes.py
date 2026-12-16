@@ -14,9 +14,11 @@ Outside the outline nothing changes, so the silhouette keeps its edge.
 Empty space enclosed by the figure (inside a bag strap, say) turns white,
 which is what it was in the painting.
 
-Head tiles are feathered at the top so they blend into the hair part; for
-them only holes that are enclosed by opaque paint are filled, and only the
-alpha channel is rewritten (the painted VP8 data stays byte for byte).
+Face parts (heads/ tiles and the hair/NoXX-face fringe bases) are feathered
+at the top so they blend into the back hair; for them only holes that are
+enclosed by opaque paint are filled, and only the alpha channel is rewritten
+(the painted VP8 data stays byte for byte). The back hair sprites are left
+alone: the gaps between their strands are meant to be open.
 
 usage: python _tools/fill_alpha_holes.py [--check] PART_DIR...
 """
@@ -101,11 +103,19 @@ def encode(bgra):
     return buf.getvalue()
 
 
+def kind(path):
+    if path.parent.name == 'heads' or path.name.endswith('-face.webp'):
+        return 'face'
+    if path.parent.name in ('wear', 'pose'):
+        return 'body'
+    return None
+
+
 def repair(path, check=False):
     img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
     if img is None or img.ndim != 3 or img.shape[2] != 4:
         raise SystemExit(f'{path}: expected an RGBA image')
-    if path.parent.name == 'heads':
+    if kind(path) == 'face':
         new_alpha = enclosed_holes_alpha(img)
         changed = int((new_alpha != img[:, :, 3]).sum())
         if changed and not check:
@@ -131,6 +141,8 @@ def main(args):
     total = 0
     for folder in (Path(a) for a in args if a != '--check'):
         for path in sorted(folder.glob('*.webp')):
+            if kind(path) is None:
+                continue
             changed = repair(path, check)
             total += changed
             print(f'{path}: {changed} pixels {"would change" if check else "made opaque"}')

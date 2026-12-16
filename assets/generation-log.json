@@ -39,7 +39,7 @@
       "resolution": "_tools/fill_alpha_holes.py で、輪郭の内側を不透明に戻し、色が失われた画素は白で補修(204枚)。輪郭の外側は変更なし。"
     },
     {
-      "id": "heads/No12, No41, No44, No48",
+      "id": "heads/No12, No41, No44, No48 と hair/ の同じ番号の -face",
       "reason": "明るい前髪の毛束に小さな透明部分があった。",
       "resolution": "周囲を不透明な塗りに囲まれた穴だけを埋めた。色データは変更なし。"
     }
