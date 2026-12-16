@@ -175,8 +175,8 @@
     "sheets": {
       "columns": 7,
       "rows": 4,
-      "cellWidth": 168,
-      "cellHeight": 144,
+      "cellWidth": 300,
+      "cellHeight": 300,
       "order": "左上から行優先。性格 No01〜14 の表情1、次に No01〜14 の表情2。"
     },
     "irisColorIds": [
@@ -212,6 +212,15 @@
       "黒い眼帯",
       "頬の絆創膏"
     ],
-    "notes": "ID はすべて 01 から連番。顔は髪型ごとに標準の瞳で合成済み。瞳を指定するときは顔のベースに選択した瞳色の表情を重ねる。"
+    "notes": "番号は 01 から連番。まぶた、眉、頬の陰影、鼻、口を一緒に描いた28表情を、髪型ごとの位置と大きさに合わせる。標準の瞳は表情に合成済み。瞳色の指定時は虹彩の色だけを差し替える。",
+    "placement": "assets/parts.js の faceFit に、あごを基準とした目の高さ、横と縦の倍率（%）、左右の補正量を髪型の番号順に記載。",
+    "expressionRevision": {
+      "sourceSheets": 7,
+      "expressionsPerSheet": 4,
+      "updatedFaceSheets": 50,
+      "updatedJawOverlays": 50,
+      "updatedIrisSheets": 23,
+      "unresolvedFailures": []
+    }
   }
 }

@@ -192,13 +192,38 @@ atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:abs
  .poster.zoomed{height:70svh}
 }
 @media (min-width:721px){.poster.zoomed{min-height:76svh}}
-.poster.zoomed{cursor:zoom-out}
+.poster.zoomed,.poster.closeup{cursor:zoom-out}
+.stage-view{display:flex;flex:1;flex-direction:column;width:100%;position:relative}
+@media(max-width:720px){.stage-view{flex:none}}
+#faceZoom{position:absolute;right:1%;bottom:4%;padding:0;width:min(30%,152px);aspect-ratio:1;background:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 3px 16px #35244822;cursor:zoom-in}
+#faceZoom[hidden],.poster.zoomed+#faceZoom{display:none}
+#faceZoom atlas-look{overflow:hidden;background:color-mix(in srgb,var(--mix1) 10%,white);border-radius:50%}
+#faceZoom .lens{position:absolute;bottom:0;right:0;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#37314a;color:#fff;border:2px solid white}
+#faceZoom .return{display:none}
+#faceZoom[aria-pressed=true]{cursor:zoom-out;aspect-ratio:auto;bottom:2%;border-radius:12px;color:#37314a;font-size:12px;font-weight:700;padding:5px 8px;width:auto}
+#faceZoom[aria-pressed=true] .return{display:block}
+#faceZoom[aria-pressed=true] .lens,#faceZoom[aria-pressed=true] .inset{display:none}
+.inset .look-grid,.poster.closeup .look-grid{transform:translate(-50%,-50%) scale(var(--close,0)) translateY(379px)}
+.poster.closeup .look-grid{transform:translate(-50%,-50%) scale(var(--close,0)) translateY(372px)}
+#quickShuffle{display:none}
+@media(max-width:720px){
+  #faceZoom{right:0;width:min(30%,116px)}
+  .poster:not(.pair):not(.zoomed)~#quickShuffle{display:inline-flex;position:absolute;align-items:center;justify-content:center;left:0;bottom:3%;gap:4px;font-size:11px;min-height:42px;padding:6px 8px;color:#37314a;background:#fffc;border:1px solid #fff;border-radius:12px;box-shadow:0 2px 9px #35244818}
+  #quickShuffle svg{width:15px;height:15px}
+}
 </style></head><body>
 <header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">50の属性と102のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全102コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
 <main><div class="wrap">
 <section class="mix" id="mix" aria-label="属性ミックス">
   <div class="stage">
-    <button class="poster" id="poster" aria-label="立ち絵を拡大"></button>
+    <div class="stage-view">
+      <button class="poster" id="poster" aria-label="立ち絵を拡大"></button>
+      <button id="faceZoom" aria-label="表情を拡大" aria-pressed="false" hidden>
+        <span class="lens" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></span>
+        <span class="return">全身に戻る</span>
+      </button>
+      <button id="quickShuffle" aria-label="立ち絵をシャッフル"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 3-2h3m-3-3 3 3-3 3"/></svg> シャッフル</button>
+    </div>
     <div class="stage-actions">
       <button id="changeWear">着替える</button>
       <button id="compare" aria-pressed="false">見比べる</button>
@@ -228,7 +253,7 @@ atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:abs
 </section></div>
 <section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 50 TYPES · 102 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
 <dialog id="detail" aria-labelledby="detailName"><div class="dialog-head"><div><div class="meta" id="detailMeta"></div><h2 id="detailName"></h2></div><button class="close" id="closeBtn" aria-label="詳細を閉じる">閉じる ×</button></div><div class="dialog-body"><div class="detail-visual"><div id="detailImage"></div><p class="caption" id="imageFilename"></p><div class="reference-actions"><button id="detailPose" hidden>ポーズ変更</button><button id="detailWear" hidden>着替える</button><button id="detailArt" hidden>作例に戻る</button><button id="saveLook" hidden>立ち絵を保存</button><a id="referenceSearch" target="_blank" rel="noopener noreferrer">参考画像を検索 ↗</a><button id="singleImport" type="button">このコーデに画像を登録</button><button id="exportImage" type="button" disabled>共有用画像を保存</button><input id="singleFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div><p class="caption" id="singleStatus" role="status">検索結果は参考用です。公開には利用許諾を確認してください。</p></div><div class="detail-info"><p id="detailDesc"></p><div id="mixDetail"></div><div class="tabs" id="tabs" role="tablist" aria-label="コーデ"></div><div id="outfitPanel" role="tabpanel"><h3 class="section-title">アイテム一覧</h3><table class="items"><tbody id="items"></tbody></table><h3 class="section-title">着こなしのポイント</h3><p class="point" id="point"></p></div><details class="study"><summary>参考キャラクターとデザインのヒント</summary><div id="sources"></div></details><h3 class="section-title">画像生成プロンプト</h3><div class="controls"><label>構図<select id="composition"><option value="全身">全身</option><option value="膝から上">膝上</option><option value="胸から上のバストアップ">バストアップ</option></select></label><label>背景<select id="background"><option value="simple">シンプル（テーマ色系）</option><option>放課後の教室</option><option>桜並木の通学路</option><option>落書きのある街角</option><option>夕焼けの屋上</option></select></label></div><label class="check"><input type="checkbox" id="quality" checked>高品質な仕上げを付ける</label><textarea id="prompt" readonly aria-label="画像生成プロンプト"></textarea><div class="copy-row"><button class="primary" id="copyBtn">プロンプトをコピー</button><span class="status" id="copyStatus" role="status"></span></div></div></div></dialog>
-<script src="assets/parts.js"></script>
+<script src="assets/parts.js?v=2"></script>
 <script>
 'use strict';
 const DATA = [
@@ -1916,18 +1941,24 @@ const controls=optionSets.map(([name,options],i)=>{
     lock.setAttribute('aria-pressed',String(lock.getAttribute('aria-pressed')!=='true'));
     syncLocks();
   };
-  select.onchange=renderMix;
+  select.onchange=()=>{
+    if(i===0){
+      alternateExpression=false;
+      poseIndex=0;
+    }
+    renderMix();
+  };
   row.append(label,select,lock);
   $('picks').append(row);
   return {select,lock};
 });
 function syncLocks(){
   const fixed=controls.filter(c=>c.lock.getAttribute('aria-pressed')==='true').length;
-  $('reroll').disabled=fixed===4;
+  $('quickShuffle').disabled=$('reroll').disabled=fixed===4;
   set('hint',fixed===4?'鍵をひとつ外すと、またシャッフルできます。':fixed?fixed+'項目を固定中。作例を選ぶと固定は解除されます。':'残したい項目は鍵をタップして固定できます。');
 }
 function mixPath(i,second=false){return 'assets/images/Mix'+String(i+1).padStart(2,'0')+(second?'-alt':'')+'.webp'}
-let poseIndex=0, preferArt=true, comparing=false;
+let poseIndex=0, preferArt=true, comparing=false, alternateExpression=false;
 for(const eye of new Set(DATA.map(d=>d.eyes))){
   $('eyeTone').add(new Option(eye.split('の')[0],eye));
 }
@@ -1965,6 +1996,7 @@ function useConcept(i){
   $('faceProp').value='';
   $('expression').value='';
   poseIndex=0;
+  alternateExpression=false;
   preferArt=true;
   const values=[optionSets[0][1].indexOf(byId(c.p).name),DATA.indexOf(byId(c.h)),wardrobe.findIndex(({d,o})=>+d.no===c.w&&o.name===c.o),i];
   controls.forEach(({select,lock},j)=>{select.selectedIndex=values[j];lock.setAttribute('aria-pressed','false')});
@@ -1984,6 +2016,10 @@ concepts.forEach((c,i)=>{
   $('gallery').append(b);
 });
 function reroll(){
+  if(controls[0].lock.getAttribute('aria-pressed')!=='true'){
+    alternateExpression=Math.random()<.5;
+    poseIndex=0;
+  }
   for(const {select,lock} of controls){
     if(lock.getAttribute('aria-pressed')==='true')continue;
     select.selectedIndex=(select.selectedIndex+1+Math.floor(Math.random()*(select.length-1)))%select.length;
@@ -1996,7 +2032,7 @@ function currentMix(outfit=null){
   const face={...original,eyes:$('eyeTone').value||original.eyes};
   const customEyes=face.eyes!==original.eyes;
   const chosen=$('expression').value;
-  const expression=chosen===''?AtlasParts.expressionId(person,poseIndex):Number(chosen);
+  const expression=chosen===''?AtlasParts.expressionId(person,alternateExpression?1-poseIndex:poseIndex):Number(chosen);
   const stock=AtlasParts.standard[Number(face.no)]||0;
   const ornament=$('faceProp').value===''?stock:Number($('faceProp').value);
   if(ornament!==stock){
@@ -2044,6 +2080,11 @@ function renderMix(){
   const poster=$('poster');
   poster.classList.toggle('art',art);
   poster.classList.toggle('pair',comparing);
+  const zoom=$('faceZoom');
+  zoom.hidden=art||comparing;
+  zoom.querySelector('.inset')?.remove();
+  if(zoom.hidden)setCloseup(false);
+  else zoom.prepend(mixImage(m,'inset'));
   if(comparing){
     poster.replaceChildren(...[m,currentMix(next)].map(look=>{
       const frame=el('span','frame');
@@ -2061,11 +2102,26 @@ $('compare').onclick=()=>{
 $('changePose').onclick=flipPose;
 $('changeWear').onclick=nextWear;
 $('artMode').onclick=showArt;
+function setCloseup(show){
+  const poster=$('poster'),button=$('faceZoom');
+  poster.classList.toggle('closeup',show);
+  button.setAttribute('aria-pressed',String(show));
+  button.setAttribute('aria-label',show?'全身に戻る':'表情を拡大');
+  poster.setAttribute('aria-label',show?'全身に戻る':poster.classList.contains('zoomed')?'立ち絵を縮小':'立ち絵を拡大');
+}
+$('faceZoom').onclick=()=>setCloseup(!$('poster').classList.contains('closeup'));
 $('poster').onclick=()=>{
+  if($('poster').classList.contains('closeup'))return setCloseup(false);
   const enlarged=$('poster').classList.toggle('zoomed');
   $('poster').setAttribute('aria-label',enlarged?'立ち絵を縮小':'立ち絵を拡大');
 };
-$('reroll').onclick=reroll;
+$('quickShuffle').onclick=reroll;
+$('reroll').onclick=()=>{
+  reroll();
+  if(matchMedia('(max-width:720px)').matches&&$('poster').getBoundingClientRect().top<0){
+    $('mix').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+};
 $('mixOpen').onclick=()=>{
   const m=currentMix();
   openDetail(m.d,m.o,m);
@@ -2262,6 +2318,7 @@ if(params.get('parts')==='1'){
   renderMix();
 }
 if(params.get('compare')==='1')$('compare').click();
+if(params.get('face')==='1'&&!$('faceZoom').hidden)setCloseup(true);
 renderCards();
 initImages();
 loadOutfitFiles();

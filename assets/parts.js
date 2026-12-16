@@ -42,7 +42,7 @@ window.AtlasParts=(()=>{
   const moods=[
     ['むっとして視線をそらす','眉を寄せ、言い返そうと口を開く',-6,7,'fkwcpqsad'],
     ['涼しい半目で静かに見つめる','横目で見ながら少し口元を緩める',1,-4,'qfwsckpad'],
-    ['困り眉で眠そうに目を細める','小さなあくびをする',8,-8,'wscqfpakd'],
+    ['困り眉で眠そうに目を細める','涙を浮かべながら小さなあくびをする',8,-8,'wscqfpakd'],
     ['目を輝かせて声を上げて笑う','頬を染めて元気に笑う',-6,8,'dapkcwqsf'],
     ['目を丸くして口を小さく開く','何かに気づき、驚いて笑う',11,-7,'cwsapqdkf'],
     ['片目を閉じていたずらっぽく笑う','ウインクして舌をのぞかせる',-8,9,'awkdcpfsq'],
@@ -75,6 +75,20 @@ window.AtlasParts=(()=>{
     const index=alternate?1-first:first;
     return {path:(index?'pose/':'wear/')+item, note:gestures[pair[index]]};
   }
+  // Measured per hairstyle (No01 … No50). Eye height above the chin,
+  // horizontal and vertical size in percent, then the center offset.
+  const faceFit=[
+    [68,103,105,0], [69,100,101,0], [70,101,106,0], [74,106,109,-1], [68,98,104,1],
+    [72,100,107,1], [69,98,101,0], [69,101,103,0], [69,104,107,0], [69,96,105,1],
+    [74,100,102,-1], [72,102,106,0], [73,104,109,0], [74,103,107,0], [70,103,107,0],
+    [70,105,109,0], [72,97,105,1], [74,98,101,0], [70,99,106,0], [71,106,109,-1],
+    [74,102,102,0], [73,100,107,0], [73,98,101,-1], [74,103,104,0], [74,102,106,0],
+    [74,102,103,1], [70,98,101,0], [74,104,106,0], [74,101,102,0], [70,102,105,0],
+    [75,99,102,0], [75,100,105,0], [71,102,106,0], [75,99,103,0], [75,101,105,0],
+    [69,100,107,0], [68,101,103,0], [73,102,108,0], [69,104,106,0], [73,101,106,0],
+    [73,103,106,0], [70,100,104,0], [73,100,100,1], [74,103,107,1], [73,98,100,1],
+    [73,105,109,0], [73,100,103,1], [73,99,102,2], [73,100,105,0], [71,100,106,0]
+  ];
   function layers(m){
     const id=+m.face.no,p=+m.person.no-1, alt=m.poseIndex;
     const slot=m.expression, head='No'+pad(id);
@@ -82,21 +96,26 @@ window.AtlasParts=(()=>{
     const angle=moods[p][2+alt];
     const stack=[];
     function add(path,x,y,w,h,cell=false,flip=false,body=false){
-      stack.push({path:base+path+'.webp',x,y,w,h,cell,flip,body,
-        sx:cell?slot%7*w:0, sy:cell?Math.floor(slot/7)*h:0});
+      const sw=cell?300:w, sh=cell?300:h;
+      stack.push({path:base+path+'.webp',x,y,w,h,sw,sh,cell,flip,body,
+        sx:cell?slot%7*sw:0, sy:cell?Math.floor(slot/7)*sh:0});
     }
     // The chin and the collar meet at a single anchor shared by every outfit.
     add('hair/'+head,-226,-340,452,696);
     add(m.stance.path,0,0,width,height,false,false,true);
-    const color=m.face.eyes.split('の')[0];
+    // Keep the jaw in front of the collar. Every expression includes the
+    // eyelids, eyebrows, cheeks, nose and mouth on a single painted surface.
+    const [ey,wide,tall,dx]=faceFit[id-1];
+    const w=120*wide/100, h=120*tall/100;
+    add('hair/'+head+'-face',-84,-150,168,166);
+    const expression=path=>add(path,dx-w/2,-ey-52*tall/100,w,h,true);
+    expression('faces/'+head);
     if(m.customEyes){
-      add('hair/'+head+'-face',-84,-128,168,144);
-      add('eyes/'+pad(tones.indexOf(color)+1),-84,-128,168,144,true);
-    }else{
-      add('faces/'+head,-84,-128,168,144,true);
+      const color=m.face.eyes.split('の')[0];
+      expression('eyes/'+pad(tones.indexOf(color)+1));
     }
     const prop=m.ornament;
-    if(prop)add('detail/'+pad(prop),-84,-128,168,144,false,prop===5&&[5,19,27].includes(slot));
+    if(prop)add('detail/'+pad(prop),dx-84,-ey-65,168,144,false,prop===5&&[5,19,27].includes(slot));
     return {stack,angle,scale};
   }
 
@@ -107,6 +126,7 @@ window.AtlasParts=(()=>{
       this.resizeObserver=new ResizeObserver(entries=>{
         const {width:w,height:h}=entries[0].contentRect;
         this.style.setProperty('--fit',Math.min(w/width,h/height));
+        this.style.setProperty('--close',Math.min(w,h)/(this.classList.contains('inset')?154:286));
       });
       this.resizeObserver.observe(this);
     }
@@ -126,13 +146,18 @@ window.AtlasParts=(()=>{
       const layer=span('look-layer');
       if(!s.body)layer.style.transform='translate(280px,240px) rotate('+angle+'deg) scale('+scale+')';
       const frame=span('look-cell');
-      Object.assign(frame.style,{left:s.x+'px',top:s.y+'px',width:s.w+'px',height:s.h+'px'});
+      Object.assign(frame.style,{left:s.x+'px',top:s.y+'px',width:s.sw+'px',height:s.sh+'px'});
+      if(s.cell){
+        frame.style.transformOrigin='0 0';
+        frame.style.transform='scale('+(s.w/s.sw)+','+(s.h/s.sh)+')';
+      }
       if(s.flip)frame.style.transform='scaleX(-1)';
       const part=new Image();
       part.alt='';
       part.draggable=false;
-      Object.assign(part.style,{left:-s.sx+'px',top:-s.sy+'px',width:s.w*(s.cell?7:1)+'px',height:s.h*(s.cell?4:1)+'px'});
-      part.src=s.path;
+      Object.assign(part.style,{left:-s.sx+'px',top:-s.sy+'px',width:s.sw*(s.cell?7:1)+'px',height:s.sh*(s.cell?4:1)+'px'});
+      // Invalidate cached sheets from the earlier, smaller tile geometry.
+      part.src=s.path+(s.cell||s.path.endsWith('-face.webp')?'?v=2':'');
       s.image=part;
       images.push(part.decode());
       frame.append(part);
@@ -171,7 +196,7 @@ window.AtlasParts=(()=>{
         ctx.rotate(angle*Math.PI/180);
         ctx.scale(s.flip?-scale:scale,scale);
       }
-      ctx.drawImage(s.image,s.sx,s.sy,s.w,s.h,s.x,s.y,s.w,s.h);
+      ctx.drawImage(s.image,s.sx,s.sy,s.sw,s.sh,s.x,s.y,s.w,s.h);
       ctx.restore();
     }
     return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Export failed')),'image/png'));
