@@ -1,6 +1,21 @@
 {
-  "portraits": 50,
-  "filenamePattern": "assets/images/No{no}.webp",
+  "portraits": 110,
+  "outfitIllustrations": 102,
+  "baseImagesReused": 50,
+  "newOutfitImages": 52,
+  "mixIllustrations": 8,
+  "filenamePatterns": {
+    "original": "assets/images/No{no}.webp",
+    "alternative": "assets/images/No{no}-{variant}.webp",
+    "mix": "assets/images/Mix{no}.webp"
+  },
+  "variants": {
+    "casual": "私服",
+    "club": "部活",
+    "track": "ジャージ",
+    "lesson": "レッスン着",
+    "shrine": "巫女装束"
+  },
   "issues": [
     {
       "id": "39",
