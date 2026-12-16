@@ -253,7 +253,7 @@ atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:abs
 </section></div>
 <section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 50 TYPES · 102 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
 <dialog id="detail" aria-labelledby="detailName"><div class="dialog-head"><div><div class="meta" id="detailMeta"></div><h2 id="detailName"></h2></div><button class="close" id="closeBtn" aria-label="詳細を閉じる">閉じる ×</button></div><div class="dialog-body"><div class="detail-visual"><div id="detailImage"></div><p class="caption" id="imageFilename"></p><div class="reference-actions"><button id="detailPose" hidden>ポーズ変更</button><button id="detailWear" hidden>着替える</button><button id="detailArt" hidden>作例に戻る</button><button id="saveLook" hidden>立ち絵を保存</button><a id="referenceSearch" target="_blank" rel="noopener noreferrer">参考画像を検索 ↗</a><button id="singleImport" type="button">このコーデに画像を登録</button><button id="exportImage" type="button" disabled>共有用画像を保存</button><input id="singleFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div><p class="caption" id="singleStatus" role="status">検索結果は参考用です。公開には利用許諾を確認してください。</p></div><div class="detail-info"><p id="detailDesc"></p><div id="mixDetail"></div><div class="tabs" id="tabs" role="tablist" aria-label="コーデ"></div><div id="outfitPanel" role="tabpanel"><h3 class="section-title">アイテム一覧</h3><table class="items"><tbody id="items"></tbody></table><h3 class="section-title">着こなしのポイント</h3><p class="point" id="point"></p></div><details class="study"><summary>参考キャラクターとデザインのヒント</summary><div id="sources"></div></details><h3 class="section-title">画像生成プロンプト</h3><div class="controls"><label>構図<select id="composition"><option value="全身">全身</option><option value="膝から上">膝上</option><option value="胸から上のバストアップ">バストアップ</option></select></label><label>背景<select id="background"><option value="simple">シンプル（テーマ色系）</option><option>放課後の教室</option><option>桜並木の通学路</option><option>落書きのある街角</option><option>夕焼けの屋上</option></select></label></div><label class="check"><input type="checkbox" id="quality" checked>高品質な仕上げを付ける</label><textarea id="prompt" readonly aria-label="画像生成プロンプト"></textarea><div class="copy-row"><button class="primary" id="copyBtn">プロンプトをコピー</button><span class="status" id="copyStatus" role="status"></span></div></div></div></dialog>
-<script src="assets/parts.js?v=2"></script>
+<script src="assets/parts.js?v=3"></script>
 <script>
 'use strict';
 const DATA = [
@@ -2308,12 +2308,21 @@ $('singleImport').onclick=()=>{if(!active)return;singleTarget=stem(active.d,acti
 $('singleFile').onchange=async e=>{const f=e.target.files[0],key=singleTarget;e.target.value='';if(!f||!key)return;const format={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[f.type];if(!format){set('singleStatus','PNG・JPEG・WebP形式を選んでください。');return}try{const url=URL.createObjectURL(f);try{await new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=reject;img.src=url})}finally{URL.revokeObjectURL(url)}}catch{set('singleStatus','画像を読み取れませんでした。');return}if(urls.has(key)){URL.revokeObjectURL(urls.get(key));urls.delete(key)}imageCache.set(key,f);let saved=true;try{await dbAction('readwrite',s=>s.put(f,key))}catch{saved=false}refreshImages();set('imageStatus',`${key} を登録しました。${saved?'（この端末に保存）':'（今回のみ表示）'}`);if(active&&stem(active.d,active.d.outfits[index])===key)set('singleStatus',saved?'登録しました。共有用画像を保存してGitHubへ追加できます。':'登録しましたが永続保存できませんでした。共有用画像を保存してください。')};
 $('exportImage').onclick=()=>{if(!active)return;const key=stem(active.d,active.d.outfits[index]),f=imageCache.get(key);if(!f)return;const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[f.type]||((f.name||'').match(/\.(png|jpg|webp)$/i)||[])[1];if(!ext){set('singleStatus','画像形式を判別できません。');return}const a=el('a');a.href=storedURL(key);a.download=key+'.'+ext;a.click();set('singleStatus','保存した画像をGitHubの images フォルダに追加してください。')};
 
-// Links to the gallery only accept existing look numbers and display flags.
+// Select an existing gallery example, then apply optional part IDs.
 const params=new URLSearchParams(location.search);
 const initialLook=Number(params.get('look'))-1;
 useConcept(Number.isInteger(initialLook)&&concepts[initialLook]?initialLook:0);
 if(params.get('parts')==='1'){
   preferArt=false;
+  // Optional links to a specific combination. Ignore unavailable IDs.
+  const person=DATA.filter(d=>d.category==='性格').findIndex(d=>Number(d.no)===Number(params.get('person')));
+  const hair=DATA.findIndex(d=>Number(d.no)===Number(params.get('hair')));
+  const outfit=wardrobe.findIndex(({d,o})=>portraitPath(d,o)==='assets/images/'+params.get('outfit')+'.webp');
+  [person,hair,outfit].forEach((value,i)=>{
+    if(value>=0)controls[i].select.selectedIndex=value;
+  });
+  // Start on an alternate expression without locking it on the next shuffle.
+  alternateExpression=params.get('variant')==='2';
   poseIndex=params.get('pose')==='2'?1:0;
   renderMix();
 }

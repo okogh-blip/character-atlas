@@ -213,13 +213,27 @@
       "頬の絆創膏"
     ],
     "notes": "番号は 01 から連番。まぶた、眉、頬の陰影、鼻、口を一緒に描いた28表情を、髪型ごとの位置と大きさに合わせる。標準の瞳は表情に合成済み。瞳色の指定時は虹彩の色だけを差し替える。",
-    "placement": "assets/parts.js の faceFit に、あごを基準とした目の高さ、横と縦の倍率（%）、左右の補正量を髪型の番号順に記載。",
+    "placement": "各髪型の頬幅と左右の中心、前髪の下端を基準に目の位置と大きさを設定。口元は下あごの中心と高さに合わせて表情シート上で補正。assets/parts.js の faceFit は目の高さ・横と縦の倍率（%）・あごからの左右の補正量。",
     "expressionRevision": {
       "sourceSheets": 7,
       "expressionsPerSheet": 4,
       "updatedFaceSheets": 50,
       "updatedJawOverlays": 50,
       "updatedIrisSheets": 23,
+      "unresolvedFailures": []
+    },
+    "contourRevision": {
+      "version": 3,
+      "hairstyles": 50,
+      "expressions": 28,
+      "adjustedCombinations": 1400,
+      "issues": [
+        {
+          "id": "No05",
+          "reason": "流した前髪の境目で一部の表情の虹彩が欠けた。",
+          "resolution": "前髪の下端に合わせて位置を補正。"
+        }
+      ],
       "unresolvedFailures": []
     }
   }

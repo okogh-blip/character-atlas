@@ -75,19 +75,20 @@ window.AtlasParts=(()=>{
     const index=alternate?1-first:first;
     return {path:(index?'pose/':'wear/')+item, note:gestures[pair[index]]};
   }
-  // Measured per hairstyle (No01 … No50). Eye height above the chin,
-  // horizontal and vertical size in percent, then the center offset.
+  // These coordinates must match the face sheets. Each entry gives the
+  // eye line above the chin, width and height percentages, and the midpoint
+  // of the cheeks relative to the chin. The lower face is fitted offline.
   const faceFit=[
-    [68,103,105,0], [69,100,101,0], [70,101,106,0], [74,106,109,-1], [68,98,104,1],
-    [72,100,107,1], [69,98,101,0], [69,101,103,0], [69,104,107,0], [69,96,105,1],
-    [74,100,102,-1], [72,102,106,0], [73,104,109,0], [74,103,107,0], [70,103,107,0],
-    [70,105,109,0], [72,97,105,1], [74,98,101,0], [70,99,106,0], [71,106,109,-1],
-    [74,102,102,0], [73,100,107,0], [73,98,101,-1], [74,103,104,0], [74,102,106,0],
-    [74,102,103,1], [70,98,101,0], [74,104,106,0], [74,101,102,0], [70,102,105,0],
-    [75,99,102,0], [75,100,105,0], [71,102,106,0], [75,99,103,0], [75,101,105,0],
-    [69,100,107,0], [68,101,103,0], [73,102,108,0], [69,104,106,0], [73,101,106,0],
-    [73,103,106,0], [70,100,104,0], [73,100,100,1], [74,103,107,1], [73,98,100,1],
-    [73,105,109,0], [73,100,103,1], [73,99,102,2], [73,100,105,0], [71,100,106,0]
+    [73,108,108,4.5], [75,108,106,0.5], [74,107,109,0.5], [77,107,110,0.5], [66,101,106,2.5],
+    [76,109,110,1], [75,109,107,0], [74,107,107,-0.5], [74,107,109,0], [73,109,109,4],
+    [77,108,107,3], [77,109,109,0.5], [76,106,110,1.5], [76,105,108,-1], [75,106,109,0.5],
+    [74,107,110,4], [75,106,108,8], [76,105,106,1.5], [72,99,106,1], [75,107,110,-0.5],
+    [77,106,106,0.5], [77,108,109,1], [76,104,105,-0.5], [76,106,107,-0.5], [76,107,109,1],
+    [76,108,107,1], [74,104,105,0.5], [77,109,109,1], [78,107,107,0.5], [75,107,108,0],
+    [78,111,108,1.5], [77,109,109,0], [76,110,110,-1], [78,111,108,1], [78,111,109,-0.5],
+    [75,108,109,0.5], [73,105,107,0.5], [76,109,110,1.5], [75,110,110,0.5], [76,111,110,2],
+    [76,107,109,1], [73,102,106,1.5], [77,110,107,2], [77,110,110,0.5], [79,109,106,0],
+    [76,108,110,0], [77,109,108,4.5], [78,107,107,-7.5], [76,103,107,0.5], [74,102,107,0.5]
   ];
   function layers(m){
     const id=+m.face.no,p=+m.person.no-1, alt=m.poseIndex;
@@ -156,8 +157,8 @@ window.AtlasParts=(()=>{
       part.alt='';
       part.draggable=false;
       Object.assign(part.style,{left:-s.sx+'px',top:-s.sy+'px',width:s.sw*(s.cell?7:1)+'px',height:s.sh*(s.cell?4:1)+'px'});
-      // Invalidate cached sheets from the earlier, smaller tile geometry.
-      part.src=s.path+(s.cell||s.path.endsWith('-face.webp')?'?v=2':'');
+      const updatedFace=s.path.startsWith(base+'faces/')||s.path.endsWith('-face.webp');
+      part.src=s.path+(updatedFace?'?v=3':s.cell?'?v=2':'');
       s.image=part;
       images.push(part.decode());
       frame.append(part);
@@ -194,7 +195,12 @@ window.AtlasParts=(()=>{
       if(!s.body){
         ctx.translate(280,240);
         ctx.rotate(angle*Math.PI/180);
-        ctx.scale(s.flip?-scale:scale,scale);
+        ctx.scale(scale,scale);
+        // Mirror an eyepatch around its own fitted center, as CSS does.
+        if(s.flip){
+          ctx.translate(2*s.x+s.w,0);
+          ctx.scale(-1,1);
+        }
       }
       ctx.drawImage(s.image,s.sx,s.sy,s.sw,s.sh,s.x,s.y,s.w,s.h);
       ctx.restore();
