@@ -1,13 +1,14 @@
 {
-  "portraits": 110,
+  "portraits": 130,
   "outfitIllustrations": 102,
   "baseImagesReused": 50,
   "newOutfitImages": 52,
-  "mixIllustrations": 8,
+  "mixIllustrations": 28,
   "filenamePatterns": {
     "original": "assets/images/No{no}.webp",
     "alternative": "assets/images/No{no}-{variant}.webp",
-    "mix": "assets/images/Mix{no}.webp"
+    "mix": "assets/images/Mix{no}.webp",
+    "mixAlternative": "assets/images/Mix{no}-alt.webp"
   },
   "variants": {
     "casual": "私服",
@@ -23,5 +24,119 @@
       "resolution": "余分な腕を取り除き、両手でバッグを持つ姿に修正済み。"
     }
   ],
-  "unresolvedFailures": []
+  "unresolvedFailures": [],
+  "mixPairs": [
+    {
+      "id": "Mix01",
+      "personality": "01",
+      "hairAndEyes": "09",
+      "wardrobe": "29",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix02",
+      "personality": "02",
+      "hairAndEyes": "17",
+      "wardrobe": "34",
+      "original": "部活",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix03",
+      "personality": "04",
+      "hairAndEyes": "24",
+      "wardrobe": "22",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix04",
+      "personality": "13",
+      "hairAndEyes": "35",
+      "wardrobe": "21",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix05",
+      "personality": "06",
+      "hairAndEyes": "14",
+      "wardrobe": "19",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix06",
+      "personality": "09",
+      "hairAndEyes": "02",
+      "wardrobe": "32",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix07",
+      "personality": "11",
+      "hairAndEyes": "20",
+      "wardrobe": "26",
+      "original": "部活",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix08",
+      "personality": "14",
+      "hairAndEyes": "50",
+      "wardrobe": "03",
+      "original": "私服",
+      "alternative": "制服(着崩し)"
+    },
+    {
+      "id": "Mix09",
+      "personality": "03",
+      "hairAndEyes": "37",
+      "wardrobe": "31",
+      "original": "部活",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix10",
+      "personality": "05",
+      "hairAndEyes": "39",
+      "wardrobe": "33",
+      "original": "部活",
+      "alternative": "私服"
+    },
+    {
+      "id": "Mix11",
+      "personality": "07",
+      "hairAndEyes": "42",
+      "wardrobe": "11",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix12",
+      "personality": "08",
+      "hairAndEyes": "23",
+      "wardrobe": "15",
+      "original": "私服",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix13",
+      "personality": "10",
+      "hairAndEyes": "31",
+      "wardrobe": "50",
+      "original": "巫女装束",
+      "alternative": "制服"
+    },
+    {
+      "id": "Mix14",
+      "personality": "12",
+      "hairAndEyes": "38",
+      "wardrobe": "48",
+      "original": "制服",
+      "alternative": "私服"
+    }
+  ]
 }
