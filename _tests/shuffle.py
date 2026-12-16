@@ -18,8 +18,9 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(viewport={"width": 390, "height": 844},
                             is_mobile=True, has_touch=True, reduced_motion="reduce")
-    errors = []
+    errors, requested = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda request: requested.append(request.url))
     page.goto(site + "?look=15", wait_until="domcontentloaded")
     assert page.locator("#poster > img").get_attribute("src") == "assets/images/Mix15.webp"
     assert page.evaluate("[DATA.length, wardrobe.length]") == [50, 102]
@@ -51,43 +52,56 @@ with sync_playwright() as pw:
     }""", len(files))
     assert set(drawn) == files, files.difference(drawn)
 
+    # Every choice in the first three selectors shows a finished illustration
+    # with that trait.
+    page.evaluate("""() => {
+      const traits = [
+        (look, k) => look.p === +personalities[k].no,
+        (look, k) => look.h === +DATA[k].no,
+        (look, k) => look.w === +wardrobe[k].d.no && look.o === wardrobe[k].o.name
+      ];
+      for (let i = 0; i < 3; i++) {
+        const select = controls[i].select;
+        for (let k = 0; k < select.length; k++) {
+          select.selectedIndex = k;
+          select.dispatchEvent(new Event('change'));
+          const img = document.querySelector('#poster > img.full');
+          const look = illustrations.find(x => img && img.getAttribute('src') === x.src);
+          if (!look || !traits[i](look, k) || select.selectedIndex !== k)
+            throw Error('No illustration for selector ' + i + ' option ' + k);
+        }
+      }
+    }""")
+
     page.locator(".lock").first.tap()
     person = page.input_value("#pick0")
     page.tap("#reroll")
     assert page.input_value("#pick0") == person
     assert page.locator("#poster > img.full").count() == 1
-    page.tap("#freeShuffle")
-    page.wait_for_selector("#poster atlas-look.loaded")
-    assert page.input_value("#pick0") == person
-    # Reproduce the bun and blazer case and verify the selected expression
-    # comes from one complete face tile. A wardrobe change must keep the face.
-    page.select_option("#pick1", "30")
-    page.select_option("#pick2", label="ストリート系・制服")
-    page.select_option("#expression", "22")
-    page.select_option("#eyeTone", index=4)
-    page.select_option("#faceProp", "2")
-    page.wait_for_selector("#poster atlas-look.loaded")
-    assert page.evaluate("""async () => {
-      const main = document.querySelector('#poster atlas-look');
-      const inset = document.querySelector('#faceZoom atlas-look');
-      const [, , head, tint, frames] = main.plan.stack;
-      return await inset.ready && inset.blob === main.blob &&
-        head.path.endsWith('/heads/No31.webp') &&
-        head.sx === 4 * 336 && head.sy === 3 * 332 &&
-        tint.path.endsWith('/irises/04.webp') && frames.path.endsWith('/detail/02.webp') &&
-        main.firstChild.naturalWidth === 1120 && main.firstChild.naturalHeight === 2240;
+
+    # A hairstyle never drawn with the locked personality keeps the current
+    # illustration and says why.
+    shown, missing = page.evaluate("""() => {
+      const p = +personalities[controls[0].select.selectedIndex].no;
+      const k = DATA.findIndex(d => !illustrations.some(x => x.p === p && x.h === +d.no));
+      return [document.querySelector('#poster > img.full').getAttribute('src'), k];
     }""")
-    page.tap("#changeWear")
-    page.wait_for_selector("#poster atlas-look.loaded")
-    assert page.input_value("#pick1") == "30" and page.input_value("#expression") == "22"
-    page.tap("#quickShuffle")
-    page.wait_for_selector("#poster atlas-look.loaded")
-    assert page.input_value("#pick0") == person and page.input_value("#expression") == "22"
-    page.select_option("#expression", "29")
-    page.wait_for_selector("#poster atlas-look.loaded")
-    assert page.evaluate("""!document.querySelector('#poster atlas-look').plan.stack
-      .some(part => part.path.includes('/irises/'))""")
+    assert missing >= 0
+    page.select_option("#pick1", str(missing))
+    assert page.input_value("#pick0") == person
+    assert page.input_value("#pick1") != str(missing)
+    assert page.locator("#poster > img.full").get_attribute("src") == shown
+    assert "一枚絵がありません" in page.inner_text("#hint")
+
+    # The detail view shows and saves the same illustration.
+    page.tap("#mixOpen")
+    assert page.locator("#detailImage img").get_attribute("src") == shown
+    assert page.is_visible("#saveLook") and page.is_visible("#detailWear")
+    page.tap("#closeBtn")
+
+    assert page.evaluate("typeof AtlasParts === 'undefined' && !document.querySelector('atlas-look')")
+    assert not [url for url in requested if "/parts/" in url or "parts.js" in url]
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert not errors, errors
     browser.close()
-    print(f"Verified {len(files)} complete illustrations, outfit changes, locks and parts.")
+    print(f"Verified {len(files)} complete illustrations, outfit changes, selectors and locks.")
