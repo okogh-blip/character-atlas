@@ -22,6 +22,16 @@
       "id": "39",
       "reason": "初回のイラストに腕が3本描かれていたため、検品で除外。",
       "resolution": "余分な腕を取り除き、両手でバッグを持つ姿に修正済み。"
+    },
+    {
+      "id": "wear/No38-casual",
+      "reason": "パーツの位置合わせで、上げた手と首の位置を誤認。",
+      "resolution": "首の座標を個別に補正し、書き出し後に確認済み。"
+    },
+    {
+      "id": "wear/No39-lesson",
+      "reason": "パーツの位置合わせで、上げた手と首の位置を誤認。",
+      "resolution": "首の座標を個別に補正し、書き出し後に確認済み。"
     }
   ],
   "unresolvedFailures": [],
@@ -138,5 +148,70 @@
       "original": "制服",
       "alternative": "私服"
     }
-  ]
+  ],
+  "parts": {
+    "base": "assets/images/parts/",
+    "format": "WebP",
+    "files": 383,
+    "hairstyles": 50,
+    "expressions": 28,
+    "defaultFaces": 1400,
+    "irisColors": 23,
+    "colorExpressionVariants": 644,
+    "faceAccessories": 6,
+    "outfits": 102,
+    "posesPerOutfit": 2,
+    "bodyImages": 204,
+    "filenamePatterns": {
+      "hair": "hair/No{no}.webp",
+      "faceBase": "hair/No{no}-face.webp",
+      "defaultFaceSheet": "faces/No{no}.webp",
+      "colorSheet": "eyes/{color}.webp",
+      "accessory": "detail/{accessory}.webp",
+      "outfitA": "wear/{outfitId}.webp",
+      "outfitB": "pose/{outfitId}.webp"
+    },
+    "outfitId": "既存のコーデ画像のファイル名から .webp を除いたもの。立ち姿の選択順は assets/parts.js で性格ごとに設定。",
+    "sheets": {
+      "columns": 7,
+      "rows": 4,
+      "cellWidth": 168,
+      "cellHeight": 144,
+      "order": "左上から行優先。性格 No01〜14 の表情1、次に No01〜14 の表情2。"
+    },
+    "irisColorIds": [
+      "青",
+      "薄紫",
+      "オレンジ",
+      "紫",
+      "ローズピンク",
+      "青緑",
+      "ワインレッド",
+      "琥珀色",
+      "赤",
+      "水色",
+      "緑",
+      "ピンク",
+      "青みがかったグレー",
+      "深紅",
+      "ブラウン",
+      "オリーブグリーン",
+      "深緑",
+      "金色",
+      "マゼンタ",
+      "コーラル",
+      "若草色",
+      "ローズ",
+      "ターコイズ"
+    ],
+    "accessoryIds": [
+      "黒縁メガネ",
+      "丸メガネ",
+      "赤縁メガネ",
+      "金縁の丸メガネ",
+      "黒い眼帯",
+      "頬の絆創膏"
+    ],
+    "notes": "ID はすべて 01 から連番。顔は髪型ごとに標準の瞳で合成済み。瞳を指定するときは顔のベースに選択した瞳色の表情を重ねる。"
+  }
 }

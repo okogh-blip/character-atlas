@@ -1,0 +1,180 @@
+// All art is preprinted on WebP sheets. Only image selection and layout run here.
+window.AtlasParts=(()=>{
+  const base='assets/images/parts/';
+  const width=560,height=1120;
+  const tones=["青","薄紫","オレンジ","紫","ローズピンク","青緑","ワインレッド","琥珀色","赤","水色","緑","ピンク","青みがかったグレー","深紅","ブラウン","オリーブグリーン","深緑","金色","マゼンタ","コーラル","若草色","ローズ","ターコイズ"];
+  // First letter describes wear/, second describes pose/. The last column
+  // of each personality below ranks these gestures in order of preference.
+  const gestures={
+    s:'両手を体の前に寄せて控えめに立つ',
+    k:'腰に手を添えて堂々と立つ',
+    f:'腕を組むように体の前で構える',
+    q:'背筋を伸ばして静かに立つ',
+    w:'片脚に重心を寄せて肩の力を抜く',
+    c:'胸元に手を寄せる',
+    d:'片足を弾ませるように上げる',
+    a:'顔の近くに手を上げる',
+    p:'片足を前に踏み出す'
+  };
+  const stances={
+    "No01":'sk',    "No01-casual":'fc',    "No02":'qf',    "No02-casual":'wd',    "No03":'qp',
+    "No03-casual":'ad',    "No04":'ds',    "No04-casual":'dc',    "No05":'sd',    "No05-casual":'qk',
+    "No06":'cs',    "No06-casual":'wc',    "No07":'qf',    "No07-casual":'qw',    "No08":'sk',
+    "No08-casual":'cd',    "No09":'sf',    "No09-casual":'ad',    "No10":'kd',    "No10-casual":'cs',
+    "No11":'ks',    "No11-casual":'kc',    "No12":'cd',    "No12-casual":'as',    "No13":'sk',
+    "No13-casual":'sd',    "No14":'wf',    "No14-casual":'wd',    "No15-casual":'kp',    "No15":'sd',
+    "No16-casual":'ac',    "No16":'sf',    "No17":'wc',    "No17-casual":'ks',    "No18":'sd',
+    "No18-casual":'qc',    "No19-casual":'cf',    "No19":'sd',    "No20-casual":'dq',    "No20":'cd',
+    "No21-casual":'wf',    "No21":'wd',    "No22-casual":'dw',    "No22":'as',    "No23-casual":'cd',
+    "No23":'cf',    "No24-casual":'cp',    "No24":'sk',    "No25-club":'ps',    "No25-track":'dw',
+    "No25":'ac',    "No26-club":'qw',    "No26":'qs',    "No27-club":'qd',    "No27":'sa',
+    "No28":'sf',    "No28-casual":'pw',    "No29":'as',    "No29-casual":'aq',    "No30":'cf',
+    "No30-casual":'cf',    "No31":'qd',    "No31-casual":'qk',    "No32":'sd',    "No32-casual":'ac',
+    "No33":'aw',    "No33-casual":'sd',    "No34-club":'sp',    "No34":'sd',    "No35":'qw',
+    "No35-casual":'wq',    "No36":'qp',    "No36-casual":'wk',    "No37":'sd',    "No37-casual":'wf',
+    "No38-casual":'aq',    "No38":'as',    "No39-lesson":'ks',    "No39-casual":'ds',    "No39":'sf',
+    "No40-club":'qd',    "No40":'cs',    "No41":'sd',    "No41-casual":'wc',    "No42":'kc',
+    "No42-casual":'qd',    "No43":'ks',    "No43-casual":'wd',    "No44":'qf',    "No44-casual":'qd',
+    "No45":'ac',    "No45-casual":'as',    "No46":'cd',    "No46-casual":'df',    "No47":'ac',
+    "No47-casual":'wp',    "No48":'fs',    "No48-casual":'wd',    "No49":'qf',    "No49-casual":'ws',
+    "No50-shrine":'sp',    "No50":'sd'
+  };
+  const moods=[
+    ['むっとして視線をそらす','眉を寄せ、言い返そうと口を開く',-6,7,'fkwcpqsad'],
+    ['涼しい半目で静かに見つめる','横目で見ながら少し口元を緩める',1,-4,'qfwsckpad'],
+    ['困り眉で眠そうに目を細める','小さなあくびをする',8,-8,'wscqfpakd'],
+    ['目を輝かせて声を上げて笑う','頬を染めて元気に笑う',-6,8,'dapkcwqsf'],
+    ['目を丸くして口を小さく開く','何かに気づき、驚いて笑う',11,-7,'cwsapqdkf'],
+    ['片目を閉じていたずらっぽく笑う','ウインクして舌をのぞかせる',-8,9,'awkdcpfsq'],
+    ['目を細めて鋭く見つめる','眉を寄せて横目でちらりと見る',-2,6,'fkqwcspad'],
+    ['光の少ない目で静かに微笑む','瞳の光を落とし、唇を少し開いて笑う',-6,5,'csqwfpkad'],
+    ['目を見開いて上を見る','何かを見つけてふと微笑む',10,-10,'wcasqpfdk'],
+    ['目元を和らげて上品に微笑む','口を開いて嬉しそうに笑う',-3,6,'qcswpkfad'],
+    ['きりっとした目で朗らかに笑う','歯を見せて頼もしく笑う',4,-5,'kpfacqdws'],
+    ['片眉を上げて不敵に微笑む','口角を上げて得意げに笑う',-7,8,'kafpwdqcs'],
+    ['不安そうに眉を寄せて口を開く','涙を浮かべて口元を震わせる',6,-6,'scwqfpakd'],
+    ['八重歯を見せて笑う','片目を閉じて弾けるように笑う',-5,9,'dpakwfcqs']
+  ];
+  const ornaments=['','黒縁メガネ','丸メガネ','赤縁メガネ','金縁の丸メガネ','黒い眼帯','頬の絆創膏'];
+  const standard={7:1,12:5,24:2,25:6,30:4,36:3,42:1,48:6};
+  const pad=n=>String(n).padStart(2,'0');
+  function outfitId(d,o){
+    return portraitPath(d,o).split('/').pop().replace('.webp','');
+  }
+  function expressionId(person,stance){
+    return stance*moods.length+Number(person.no)-1;
+  }
+  function describe(slot){
+    return moods[slot%moods.length][Math.floor(slot/moods.length)];
+  }
+  function stance(person,d,o,alternate){
+    const item=outfitId(d,o);
+    const pair=stances[item];
+    const order=moods[Number(person.no)-1][4];
+    const first=order.indexOf(pair[0])<order.indexOf(pair[1])?0:1;
+    const index=alternate?1-first:first;
+    return {path:(index?'pose/':'wear/')+item, note:gestures[pair[index]]};
+  }
+  function layers(m){
+    const id=+m.face.no,p=+m.person.no-1, alt=m.poseIndex;
+    const slot=m.expression, head='No'+pad(id);
+    const scale=[4,9,20,21,24,25,31,33,34,37,39,49].includes(id) ? .73 : .765;
+    const angle=moods[p][2+alt];
+    const stack=[];
+    function add(path,x,y,w,h,cell=false,flip=false,body=false){
+      stack.push({path:base+path+'.webp',x,y,w,h,cell,flip,body,
+        sx:cell?slot%7*w:0, sy:cell?Math.floor(slot/7)*h:0});
+    }
+    // The chin and the collar meet at a single anchor shared by every outfit.
+    add('hair/'+head,-226,-340,452,696);
+    add(m.stance.path,0,0,width,height,false,false,true);
+    const color=m.face.eyes.split('の')[0];
+    if(m.customEyes){
+      add('hair/'+head+'-face',-84,-128,168,144);
+      add('eyes/'+pad(tones.indexOf(color)+1),-84,-128,168,144,true);
+    }else{
+      add('faces/'+head,-84,-128,168,144,true);
+    }
+    const prop=m.ornament;
+    if(prop)add('detail/'+pad(prop),-84,-128,168,144,false,prop===5&&[5,19,27].includes(slot));
+    return {stack,angle,scale};
+  }
+
+  // A fixed design grid keeps the separately encoded layers in registration,
+  // even when two different outfits are being compared at phone width.
+  class Look extends HTMLElement {
+    connectedCallback(){
+      this.resizeObserver=new ResizeObserver(entries=>{
+        const {width:w,height:h}=entries[0].contentRect;
+        this.style.setProperty('--fit',Math.min(w/width,h/height));
+      });
+      this.resizeObserver.observe(this);
+    }
+    disconnectedCallback(){this.resizeObserver?.disconnect()}
+  }
+  customElements.define('atlas-look',Look);
+  const span=cls=>{const tag=document.createElement('span');tag.className=cls;return tag};
+  function image(m,className,label){
+    const view=document.createElement('atlas-look');
+    view.className=className;
+    view.setAttribute('role','img');
+    view.setAttribute('aria-label',label);
+    const grid=span('look-grid');
+    const {stack,angle,scale}=layers(m);
+    const images=[];
+    for(const s of stack){
+      const layer=span('look-layer');
+      if(!s.body)layer.style.transform='translate(280px,240px) rotate('+angle+'deg) scale('+scale+')';
+      const frame=span('look-cell');
+      Object.assign(frame.style,{left:s.x+'px',top:s.y+'px',width:s.w+'px',height:s.h+'px'});
+      if(s.flip)frame.style.transform='scaleX(-1)';
+      const part=new Image();
+      part.alt='';
+      part.draggable=false;
+      Object.assign(part.style,{left:-s.sx+'px',top:-s.sy+'px',width:s.w*(s.cell?7:1)+'px',height:s.h*(s.cell?4:1)+'px'});
+      part.src=s.path;
+      s.image=part;
+      images.push(part.decode());
+      frame.append(part);
+      layer.append(frame);
+      grid.append(layer);
+    }
+    view.append(grid);
+    view.plan={stack,angle,scale};
+    view.ready=Promise.all(images).then(()=>{
+      view.classList.add('loaded');
+      return true;
+    }).catch(()=>{
+      const msg=span('load-error');
+      msg.textContent='パーツを読み込めませんでした。タップして再試行';
+      view.append(msg);
+      view.onclick=e=>{e.stopPropagation();view.replaceWith(image(m,className,label))};
+      return false;
+    });
+    return view;
+  }
+
+  // Flatten the same prepared images only on explicit download.
+  async function png(view){
+    if(!await view.ready)throw new Error('Incomplete image layers');
+    const canvas=document.createElement('canvas');
+    canvas.width=width*2;canvas.height=height*2;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(2,2);
+    ctx.fillStyle='white';ctx.fillRect(0,0,width,height);
+    ctx.imageSmoothingQuality='high';
+    const {stack,angle,scale}=view.plan;
+    for(const s of stack){
+      ctx.save();
+      if(!s.body){
+        ctx.translate(280,240);
+        ctx.rotate(angle*Math.PI/180);
+        ctx.scale(s.flip?-scale:scale,scale);
+      }
+      ctx.drawImage(s.image,s.sx,s.sy,s.w,s.h,s.x,s.y,s.w,s.h);
+      ctx.restore();
+    }
+    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Export failed')),'image/png'));
+  }
+  return {image,png,stance,expressionId,describe,ornaments,standard};
+})();
