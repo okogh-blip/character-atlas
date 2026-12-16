@@ -1,0 +1,12 @@
+{
+  "portraits": 50,
+  "filenamePattern": "assets/images/No{no}.webp",
+  "issues": [
+    {
+      "id": "39",
+      "reason": "初回のイラストに腕が3本描かれていたため、検品で除外。",
+      "resolution": "余分な腕を取り除き、両手でバッグを持つ姿に修正済み。"
+    }
+  ],
+  "unresolvedFailures": []
+}

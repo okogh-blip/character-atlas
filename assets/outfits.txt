@@ -1,0 +1,5 @@
+---
+layout: null
+---
+{% for file in site.static_files %}{% assign folder = file.path | slice: 0, 8 %}{% if folder == '/images/' %}{{ file.name }}
+{% endif %}{% endfor %}
