@@ -137,22 +137,22 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
  .viewMode{max-width:120px}
  .results{gap:4px}
 }
-.poster,.poster:hover{padding:0;border:0;background:transparent;cursor:zoom-in;mix-blend-mode:normal}
+.poster,.poster:hover{padding:0;border:0;cursor:zoom-in;mix-blend-mode:normal;background:#fff;overflow:hidden;border-radius:14px;box-shadow:0 2px 12px #3b2e4810}
 .poster .full{inset:0}
-.poster.art,.poster.art:hover{background:#fff;overflow:hidden;border-radius:14px;box-shadow:0 2px 12px #3b2e4810}
 .poster.art .full{padding-block:2%}
 .poster.art.pair .full{padding-block:4%}
-.stage:has(.poster.art) .edition{left:30px;top:28px;letter-spacing:.06em}
-@media(max-width:1050px){.stage:has(.poster.art) .edition{left:19px;top:22px}}
+.stage .edition{left:30px;top:28px;letter-spacing:.06em}
+@media(max-width:1050px){.stage .edition{left:19px;top:22px}}
 .poster.art.closeup img.full{object-fit:cover;object-position:50% 0;padding:0}
 .gallery-pages{display:flex;justify-content:center;gap:4px;z-index:1;background:#ffffff8f;border-radius:10px;padding:3px}
 .gallery-pages button{background:transparent;border:none;border-radius:8px;color:#403952;font-size:12px;padding:6px 14px}
 .gallery-pages [aria-pressed=true]{background:#37314a;color:#fff}
-#freeShuffle{font-size:12px;background:transparent;color:var(--rose);padding:7px 0;border:0;text-decoration:underline;text-underline-offset:3px}
+.studio .actions+.actions{margin-top:8px}
+#freeShuffle{color:var(--rose);border-color:currentColor}
 #freeShuffle:disabled{opacity:.5}
 #quickShuffle:disabled{opacity:.55}
 #reroll{white-space:nowrap}
-@media(max-width:720px){.poster.art:not(.zoomed){height:clamp(310px,43svh,450px)}}
+@media(max-width:720px){.stage .poster:not(.zoomed){height:clamp(310px,43svh,450px)}}
 @media(max-width:380px){#reroll svg{display:none}.studio .actions button{font-size:12px}}
 .stage-actions{display:flex;position:relative;justify-content:center;gap:6px;flex-wrap:wrap}
 #changeWear,#compare[aria-pressed=true]{background:#37314a;color:#fff}
@@ -174,13 +174,10 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
 .iris-row select{font-size:13px;min-width:0;max-width:100%;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:5px;min-height:34px}
 .tryWear{font-size:13px;padding:8px 10px;margin-top:8px;width:100%;color:var(--rose)}
 
-/* Transparent illustration layers, aligned to the same print grid. */
+/* One assembled print, shared across all preview sizes. */
 atlas-look{display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none}
-.look-grid{display:block;width:560px;height:1120px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--fit,0));visibility:hidden}
+atlas-look img.look-grid{display:block;width:560px;height:1120px;max-width:none;max-height:none;object-fit:fill;padding:0;margin:0;border-radius:0;opacity:1;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--fit,0));visibility:hidden}
 atlas-look.loaded .look-grid{visibility:visible}
-.look-layer,.look-cell{display:block;position:absolute;left:0;top:0;transform-origin:0 0}
-.look-cell{overflow:hidden;transform-origin:center}
-atlas-look .look-cell img{display:block;position:absolute;inset:auto;object-fit:fill;background:transparent;max-width:none;max-height:none;padding:0;margin:0;opacity:1;border-radius:0}
 atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:absolute;top:45%;left:10%;width:80%;background:var(--surface);color:var(--ink);border-radius:12px;padding:14px;pointer-events:auto}
 .finish-picks{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
 .finish-picks .iris-row{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr)}
@@ -197,7 +194,7 @@ atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:abs
  .poster{height:clamp(240px,33svh,344px)}
  .portrait-tabs{max-width:350px;gap:5px 7px;padding:4px}
  .stage-actions{gap:4px}
- .stage .edition{left:7px;font-size:11px}
+ .stage .edition{font-size:11px}
  .poster.pair{padding-inline:4px}
  .stage-actions button{padding:6px 7px;font-size:12px}
  .stage-actions:has(#artMode:not([hidden])) button{font-size:11px;padding-inline:5px}
@@ -220,8 +217,7 @@ atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:abs
 #faceZoom[aria-pressed=true]{cursor:zoom-out;aspect-ratio:auto;bottom:2%;border-radius:12px;color:#37314a;font-size:12px;font-weight:700;padding:5px 8px;width:auto}
 #faceZoom[aria-pressed=true] .return{display:block}
 #faceZoom[aria-pressed=true] .lens,#faceZoom[aria-pressed=true] .inset{display:none}
-.inset .look-grid,.poster.closeup .look-grid{transform:translate(-50%,-50%) scale(var(--close,0)) translateY(379px)}
-.poster.closeup .look-grid{transform:translate(-50%,-50%) scale(var(--close,0)) translateY(372px)}
+.inset .look-grid,.poster.closeup .look-grid{transform:translate(-50%,-50%) scale(var(--close,0)) translateY(372px)}
 #quickShuffle{display:none}
 @media(max-width:720px){
   #faceZoom{right:0;width:min(30%,116px)}
@@ -267,15 +263,17 @@ atlas-look .load-error{display:block;font-size:13px;font-weight:600;position:abs
     <p id="mixLook"></p>
     <div class="actions">
       <button id="reroll"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 3-2h3m-3-3 3 3-3 3"/></svg> 一枚絵をシャッフル</button>
+      <button id="freeShuffle">自由シャッフル</button>
+    </div>
+    <div class="actions">
       <button class="primary" id="mixOpen">詳細・プロンプト</button>
     </div>
     <span class="hint" id="hint" role="status"></span>
-    <button id="freeShuffle">パーツで自由にシャッフル</button>
   </div>
 </section></div>
 <section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 50 TYPES · 102 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
 <dialog id="detail" aria-labelledby="detailName"><div class="dialog-head"><div><div class="meta" id="detailMeta"></div><h2 id="detailName"></h2></div><button class="close" id="closeBtn" aria-label="詳細を閉じる">閉じる ×</button></div><div class="dialog-body"><div class="detail-visual"><div id="detailImage"></div><p class="caption" id="imageFilename"></p><div class="reference-actions"><button id="detailPose" hidden>ポーズ変更</button><button id="detailWear" hidden>着替える</button><button id="detailArt" hidden>一枚絵に戻る</button><button id="saveLook" hidden>立ち絵を保存</button><a id="referenceSearch" target="_blank" rel="noopener noreferrer">参考画像を検索 ↗</a><button id="singleImport" type="button">このコーデに画像を登録</button><button id="exportImage" type="button" disabled>共有用画像を保存</button><input id="singleFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div><p class="caption" id="singleStatus" role="status">検索結果は参考用です。公開には利用許諾を確認してください。</p></div><div class="detail-info"><p id="detailDesc"></p><div id="mixDetail"></div><div class="tabs" id="tabs" role="tablist" aria-label="コーデ"></div><div id="outfitPanel" role="tabpanel"><h3 class="section-title">アイテム一覧</h3><table class="items"><tbody id="items"></tbody></table><h3 class="section-title">着こなしのポイント</h3><p class="point" id="point"></p></div><details class="study"><summary>参考キャラクターとデザインのヒント</summary><div id="sources"></div></details><h3 class="section-title">画像生成プロンプト</h3><div class="controls"><label>構図<select id="composition"><option value="全身">全身</option><option value="膝から上">膝上</option><option value="胸から上のバストアップ">バストアップ</option></select></label><label>背景<select id="background"><option value="simple">シンプル（テーマ色系）</option><option>放課後の教室</option><option>桜並木の通学路</option><option>落書きのある街角</option><option>夕焼けの屋上</option></select></label></div><label class="check"><input type="checkbox" id="quality" checked>高品質な仕上げを付ける</label><textarea id="prompt" readonly aria-label="画像生成プロンプト"></textarea><div class="copy-row"><button class="primary" id="copyBtn">プロンプトをコピー</button><span class="status" id="copyStatus" role="status"></span></div></div></div></dialog>
-<script src="assets/parts.js?v=3"></script>
+<script src="assets/parts.js?v=4"></script>
 <script>
 'use strict';
 const DATA = [
@@ -2029,11 +2027,17 @@ function syncLocks(){
   const fixed=controls.filter((_,i)=>locked(i)).length;
   const count=matchingArt().length;
   $('freeShuffle').disabled=fixed===4;
-  $('quickShuffle').disabled=$('reroll').disabled=fixed===4||!count;
+  $('reroll').disabled=fixed===4||!count;
+  const quick=$('quickShuffle'),art=currentMix().art;
+  quick.disabled=art?$('reroll').disabled:$('freeShuffle').disabled;
+  quick.setAttribute('aria-label',art?'一枚絵をシャッフル':'自由シャッフル');
+  quick.lastChild.textContent=art?' シャッフル':' 自由シャッフル';
+  const combinations=controls.slice(0,3).reduce((n,c,i)=>locked(i)?n:n*c.select.length,1);
+  const variation=fixed?'鍵で'+fixed+'項目を固定中。':'自由シャッフルは性格・髪・服で'+combinations.toLocaleString('ja-JP')+'通り。';
   set('hint',fixed===4?'鍵をひとつ外すと、またシャッフルできます。':
-    !count?'固定条件に合う一枚絵がありません。鍵を外すか、パーツでシャッフルできます。':
+    !count?'固定条件に合う一枚絵がありません。鍵を外すか、自由シャッフルを使えます。':
     count===1?'固定条件に合う一枚絵は1枚です。別の絵を選ぶには鍵を外してください。':
-    (fixed?fixed+'項目を固定中。':'')+'一枚絵は'+count+'枚。'+
+    variation+'一枚絵は'+count+'枚。'+
     (['eyeTone','faceProp','expression'].some(id=>$(id).value!=='')?
       '一枚絵を選ぶと瞳・顔まわり・表情は絵に合わせて戻ります。':'鍵で条件を固定できます。'));
 }
@@ -2051,6 +2055,10 @@ for(const person of personalities){
   }
   $('expression').append(group);
 }
+const smiles=el('optgroup');
+smiles.label='目を閉じた表情';
+for(const id of [28,29])smiles.append(new Option(AtlasParts.describe(id),id));
+$('expression').append(smiles);
 $('eyeTone').onchange=$('faceProp').onchange=$('expression').onchange=renderMix;
 function chooseWear(outfit){
   controls[2].select.selectedIndex=wardrobe.findIndex(w=>w.o===outfit);
@@ -2142,7 +2150,7 @@ function shuffleParts(){
   preferArt=false;
   if(!locked(0)){
     alternateExpression=Math.random()<.5;
-    poseIndex=0;
+    poseIndex=Math.random()<.5?0:1;
   }
   controls.forEach(({select},i)=>{if(!locked(i))select.selectedIndex=otherIndex(select)});
   renderMix();
@@ -2222,7 +2230,7 @@ function renderMix(){
   const note=art&&slot<0&&d.category!=='性格'?'性格は「'+person.name+'」のイメージ。':'';
   set('mixLook',note+face.hair+'、'+face.eyes+'。'+pose+'。');
   set('edition',art?(slot<0?'図鑑  No.'+d.no:'作例  '+String(slot+1).padStart(2,'0')+' / '+concepts.length):
-    'パーツ合成  '+(poseIndex+1)+' / 2');
+    '自由コーデ  '+(poseIndex+1)+' / 2');
   set('changePose',art?'パーツで着せ替え':'ポーズ変更');
   $('artMode').hidden=!special||art;
   $('changePose').title=art?'髪・表情・服を組み合わせる':'もう一つのポーズを表示';
@@ -2272,7 +2280,7 @@ $('poster').onclick=()=>{
   const enlarged=$('poster').classList.toggle('zoomed');
   $('poster').setAttribute('aria-label',enlarged?'立ち絵を縮小':'立ち絵を拡大');
 };
-$('quickShuffle').onclick=reroll;
+$('quickShuffle').onclick=()=>currentMix().art?reroll():shuffleParts();
 $('reroll').onclick=()=>shuffleAndFocus(reroll);
 $('freeShuffle').onclick=()=>shuffleAndFocus(shuffleParts);
 function shuffleAndFocus(shuffle){
@@ -2382,7 +2390,7 @@ function renderDetailImage(){
     $('detailImage').replaceChildren(box);
     set('detailName',special?mix.special.title:mix.person.name+' × '+d.name);
     set('detailDesc',catalog?d.description:mix.person.description);
-    caption.textContent=(catalog?'図鑑の一枚絵':special?'作例イラスト':'パーツコーデ')+' ／ '+o.name+'・'+mix.pose;
+    caption.textContent=(catalog?'図鑑の一枚絵':special?'作例イラスト':'自由コーデ')+' ／ '+o.name+'・'+mix.pose;
   }else{
     $('detailImage').replaceChildren(imageBox(d,o,caption));
   }
@@ -2487,6 +2495,11 @@ if(params.get('parts')==='1'){
   [person,hair,outfit].forEach((value,i)=>{
     if(value>=0)controls[i].select.selectedIndex=value;
   });
+  // Optional portrait settings in links use the same values as the selectors.
+  for(const [key,id] of [['expression','expression'],['prop','faceProp'],['eyes','eyeTone']]){
+    const value=params.get(key);
+    if(value&&Array.from($(id).options).some(o=>o.value===value))$(id).value=value;
+  }
   // Start on an alternate expression without locking it on the next shuffle.
   alternateExpression=params.get('variant')==='2';
   poseIndex=params.get('pose')==='2'?1:0;

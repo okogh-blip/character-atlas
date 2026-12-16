@@ -1,4 +1,4 @@
-// All art is preprinted on WebP sheets. Only image selection and layout run here.
+// Prepainted WebP portraits and outfits, combined on selection.
 window.AtlasParts=(()=>{
   const base='assets/images/parts/';
   const width=560,height=1120;
@@ -65,6 +65,8 @@ window.AtlasParts=(()=>{
     return stance*moods.length+Number(person.no)-1;
   }
   function describe(slot){
+    if(slot===28)return '目を閉じて穏やかに微笑む';
+    if(slot===29)return '目を閉じて声を上げて笑う';
     return moods[slot%moods.length][Math.floor(slot/moods.length)];
   }
   function stance(person,d,o,alternate){
@@ -75,103 +77,146 @@ window.AtlasParts=(()=>{
     const index=alternate?1-first:first;
     return {path:(index?'pose/':'wear/')+item, note:gestures[pair[index]]};
   }
-  // These coordinates must match the face sheets. Each entry gives the
-  // eye line above the chin, width and height percentages, and the midpoint
-  // of the cheeks relative to the chin. The lower face is fitted offline.
-  const faceFit=[
-    [73,108,108,4.5], [75,108,106,0.5], [74,107,109,0.5], [77,107,110,0.5], [66,101,106,2.5],
-    [76,109,110,1], [75,109,107,0], [74,107,107,-0.5], [74,107,109,0], [73,109,109,4],
-    [77,108,107,3], [77,109,109,0.5], [76,106,110,1.5], [76,105,108,-1], [75,106,109,0.5],
-    [74,107,110,4], [75,106,108,8], [76,105,106,1.5], [72,99,106,1], [75,107,110,-0.5],
-    [77,106,106,0.5], [77,108,109,1], [76,104,105,-0.5], [76,106,107,-0.5], [76,107,109,1],
-    [76,108,107,1], [74,104,105,0.5], [77,109,109,1], [78,107,107,0.5], [75,107,108,0],
-    [78,111,108,1.5], [77,109,109,0], [76,110,110,-1], [78,111,108,1], [78,111,109,-0.5],
-    [75,108,109,0.5], [73,105,107,0.5], [76,109,110,1.5], [75,110,110,0.5], [76,111,110,2],
-    [76,107,109,1], [73,102,106,1.5], [77,110,107,2], [77,110,110,0.5], [79,109,106,0],
-    [76,108,110,0], [77,109,108,4.5], [78,107,107,-7.5], [76,103,107,0.5], [74,102,107,0.5]
+  // Each tile already contains the fringe, forehead, eyes, nose, cheeks,
+  // mouth and jaw. Only optional iris tints and glasses need an eye anchor.
+  // [bridge x, eye height above chin, scale of the original iris artwork].
+  const eyeAnchors=[
+    [4.5,69,0.361], [0.5,71,0.361], [0.5,70,0.357], [0.5,72,0.357], [2.5,64.5,0.337],
+    [1,71,0.364], [0,71,0.364], [-0.5,70,0.357], [0,70,0.357], [4,69,0.364],
+    [3,72,0.361], [0.5,72,0.364], [1.5,71,0.354], [-1,71,0.351], [0.5,71,0.354],
+    [4,70,0.357], [8,71,0.354], [1.5,71,0.351], [1,68,0.331], [-0.5,71,0.357],
+    [0.5,72,0.354], [1,72,0.361], [-0.5,71,0.347], [-0.5,71,0.354], [1,71,0.357],
+    [1,71,0.361], [0.5,70,0.347], [1,72,0.364], [0.5,73,0.357], [0,71,0.357],
+    [1.5,73,0.371], [0,72,0.364], [-1,71,0.367], [1,73,0.371], [-0.5,73,0.371],
+    [0.5,71,0.361], [0.5,68.5,0.351], [1.5,71,0.364], [0.5,71,0.367], [2,71,0.371],
+    [1,71,0.357], [1.5,69,0.341], [2,72,0.367], [0.5,72,0.367], [0,74,0.364],
+    [0,71,0.361], [4.5,72,0.364], [-7.5,73,0.357], [0.5,71,0.344], [0.5,70,0.341]
   ];
+  const columns=6;
   function layers(m){
-    const id=+m.face.no,p=+m.person.no-1, alt=m.poseIndex;
-    const slot=m.expression, head='No'+pad(id);
-    const scale=[4,9,20,21,24,25,31,33,34,37,39,49].includes(id) ? .73 : .765;
-    const angle=moods[p][2+alt];
+    const id=+m.face.no, head='No'+pad(id), slot=m.expression;
+    const scale=[4,9,20,21,24,25,31,33,34,37,39,49].includes(id) ? .685 : .713;
+    const angle=moods[+m.person.no-1][2+m.poseIndex]*.65;
     const stack=[];
-    function add(path,x,y,w,h,cell=false,flip=false,body=false){
-      const sw=cell?300:w, sh=cell?300:h;
-      stack.push({path:base+path+'.webp',x,y,w,h,sw,sh,cell,flip,body,
-        sx:cell?slot%7*sw:0, sy:cell?Math.floor(slot/7)*sh:0});
+    function add(path,x,y,w,h,{sw=w,sh=h,tile=0,flip=false,body=false}={}){
+      stack.push({path:base+path+'.webp',x,y,w,h,sw,sh,flip,body,
+        sx:tile%columns*sw,sy:Math.floor(tile/columns)*sh});
     }
-    // The chin and the collar meet at a single anchor shared by every outfit.
     add('hair/'+head,-226,-340,452,696);
-    add(m.stance.path,0,0,width,height,false,false,true);
-    // Keep the jaw in front of the collar. Every expression includes the
-    // eyelids, eyebrows, cheeks, nose and mouth on a single painted surface.
-    const [ey,wide,tall,dx]=faceFit[id-1];
-    const w=120*wide/100, h=120*tall/100;
-    add('hair/'+head+'-face',-84,-150,168,166);
-    const expression=path=>add(path,dx-w/2,-ey-52*tall/100,w,h,true);
-    expression('faces/'+head);
-    if(m.customEyes){
-      const color=m.face.eyes.split('の')[0];
-      expression('eyes/'+pad(tones.indexOf(color)+1));
+    add(m.stance.path,0,0,width,height,{body:true});
+    add('heads/'+head,-84,-150,168,166,{sw:336,sh:332,tile:slot});
+    const [cx,ey,s]=eyeAnchors[id-1];
+    if(m.customEyes&&slot<28){
+      const color=tones.indexOf(m.face.eyes.split('の')[0])+1;
+      // Pixel centers on the tint sheets align with the painted eye anchors.
+      add('irises/'+pad(color),cx-144.5*s,-ey-58.5*s,288*s,116*s,{sw:288,sh:116,tile:slot});
     }
     const prop=m.ornament;
-    if(prop)add('detail/'+pad(prop),dx-84,-ey-65,168,144,false,prop===5&&[5,19,27].includes(slot));
+    if(prop){
+      const factor=s*(prop<=4?2.57:2.73);
+      add('detail/'+pad(prop),cx-84*factor,-ey-65*factor,
+        168*factor,144*factor,{sw:168,sh:144,flip:prop===5&&[5,19,27].includes(slot)});
+    }
     return {stack,angle,scale};
   }
 
-  // A fixed design grid keeps the separately encoded layers in registration,
-  // even when two different outfits are being compared at phone width.
-  class Look extends HTMLElement {
+  // Assemble the selected print once at export resolution. No separately
+  // scaled DOM layers in the full view, inset, comparison or saved PNG.
+  async function assemble({stack,angle,scale}){
+    const images=await Promise.all(stack.map(async part=>{
+      const img=new Image();
+      img.src=part.path;
+      await img.decode();
+      if(part.sx+part.sw>img.naturalWidth||part.sy+part.sh>img.naturalHeight){
+        throw new Error('Missing illustration tile in '+part.path);
+      }
+      return img;
+    }));
+    const canvas=document.createElement('canvas');
+    canvas.width=width*2;
+    canvas.height=height*2;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(2,2);
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,width,height);
+    ctx.imageSmoothingQuality='high';
+    for(let i=0;i<stack.length;i++){
+      const part=stack[i];
+      ctx.save();
+      if(!part.body){
+        // Anchor the head on the neck under the jaw, including for tilted poses.
+        ctx.translate(280,222);
+        ctx.rotate(angle*Math.PI/180);
+        ctx.translate(0,18);
+        ctx.scale(scale,scale);
+        if(part.flip){
+          ctx.translate(part.x*2+part.w,0);
+          ctx.scale(-1,1);
+        }
+      }
+      ctx.drawImage(images[i],part.sx,part.sy,part.sw,part.sh,part.x,part.y,part.w,part.h);
+      ctx.restore();
+    }
+    try{
+      return await new Promise((resolve,reject)=>canvas.toBlob(
+        blob=>blob?resolve(blob):reject(new Error('PNG export failed')),'image/png'));
+    }finally{
+      canvas.width=canvas.height=0;
+    }
+  }
+
+  // Share in-flight work, including between the preview and its magnifier.
+  // Keep just a few finished prints in memory; never cache failed requests.
+  const prints=new Map();
+  function getPrint(plan){
+    const key=JSON.stringify(plan);
+    let result=prints.get(key);
+    if(result)prints.delete(key);
+    else{
+      result=assemble(plan).then(blob=>({blob,url:URL.createObjectURL(blob)}));
+      result.catch(()=>{if(prints.get(key)===result)prints.delete(key)});
+    }
+    prints.set(key,result);
+    if(prints.size>6){
+      const [old,entry]=prints.entries().next().value;
+      prints.delete(old);
+      entry.then(print=>URL.revokeObjectURL(print.url),()=>{});
+    }
+    return result;
+  }
+  class Look extends HTMLElement{
     connectedCallback(){
       this.resizeObserver=new ResizeObserver(entries=>{
         const {width:w,height:h}=entries[0].contentRect;
         this.style.setProperty('--fit',Math.min(w/width,h/height));
-        this.style.setProperty('--close',Math.min(w,h)/(this.classList.contains('inset')?154:286));
+        this.style.setProperty('--close',Math.min(w,h)/(this.classList.contains('inset')?145:258));
       });
       this.resizeObserver.observe(this);
     }
     disconnectedCallback(){this.resizeObserver?.disconnect()}
   }
   customElements.define('atlas-look',Look);
-  const span=cls=>{const tag=document.createElement('span');tag.className=cls;return tag};
   function image(m,className,label){
     const view=document.createElement('atlas-look');
     view.className=className;
     view.setAttribute('role','img');
     view.setAttribute('aria-label',label);
-    const grid=span('look-grid');
-    const {stack,angle,scale}=layers(m);
-    const images=[];
-    for(const s of stack){
-      const layer=span('look-layer');
-      if(!s.body)layer.style.transform='translate(280px,240px) rotate('+angle+'deg) scale('+scale+')';
-      const frame=span('look-cell');
-      Object.assign(frame.style,{left:s.x+'px',top:s.y+'px',width:s.sw+'px',height:s.sh+'px'});
-      if(s.cell){
-        frame.style.transformOrigin='0 0';
-        frame.style.transform='scale('+(s.w/s.sw)+','+(s.h/s.sh)+')';
-      }
-      if(s.flip)frame.style.transform='scaleX(-1)';
-      const part=new Image();
-      part.alt='';
-      part.draggable=false;
-      Object.assign(part.style,{left:-s.sx+'px',top:-s.sy+'px',width:s.sw*(s.cell?7:1)+'px',height:s.sh*(s.cell?4:1)+'px'});
-      const updatedFace=s.path.startsWith(base+'faces/')||s.path.endsWith('-face.webp');
-      part.src=s.path+(updatedFace?'?v=3':s.cell?'?v=2':'');
-      s.image=part;
-      images.push(part.decode());
-      frame.append(part);
-      layer.append(frame);
-      grid.append(layer);
-    }
-    view.append(grid);
-    view.plan={stack,angle,scale};
-    view.ready=Promise.all(images).then(()=>{
+    view.plan=layers(m);
+    const print=getPrint(view.plan);
+    view.ready=print.then(async result=>{
+      const img=new Image();
+      img.alt='';
+      img.className='look-grid';
+      img.draggable=false;
+      img.src=result.url;
+      await img.decode();
+      view.blob=result.blob;
+      view.append(img);
       view.classList.add('loaded');
       return true;
     }).catch(()=>{
-      const msg=span('load-error');
+      const msg=document.createElement('span');
+      msg.className='load-error';
       msg.textContent='パーツを読み込めませんでした。タップして再試行';
       view.append(msg);
       view.onclick=e=>{e.stopPropagation();view.replaceWith(image(m,className,label))};
@@ -179,33 +224,9 @@ window.AtlasParts=(()=>{
     });
     return view;
   }
-
-  // Flatten the same prepared images only on explicit download.
   async function png(view){
     if(!await view.ready)throw new Error('Incomplete image layers');
-    const canvas=document.createElement('canvas');
-    canvas.width=width*2;canvas.height=height*2;
-    const ctx=canvas.getContext('2d');
-    ctx.scale(2,2);
-    ctx.fillStyle='white';ctx.fillRect(0,0,width,height);
-    ctx.imageSmoothingQuality='high';
-    const {stack,angle,scale}=view.plan;
-    for(const s of stack){
-      ctx.save();
-      if(!s.body){
-        ctx.translate(280,240);
-        ctx.rotate(angle*Math.PI/180);
-        ctx.scale(scale,scale);
-        // Mirror an eyepatch around its own fitted center, as CSS does.
-        if(s.flip){
-          ctx.translate(2*s.x+s.w,0);
-          ctx.scale(-1,1);
-        }
-      }
-      ctx.drawImage(s.image,s.sx,s.sy,s.sw,s.sh,s.x,s.y,s.w,s.h);
-      ctx.restore();
-    }
-    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Export failed')),'image/png'));
+    return view.blob;
   }
   return {image,png,stance,expressionId,describe,ornaments,standard};
 })();

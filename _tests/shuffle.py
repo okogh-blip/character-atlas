@@ -59,6 +59,34 @@ with sync_playwright() as pw:
     page.tap("#freeShuffle")
     page.wait_for_selector("#poster atlas-look.loaded")
     assert page.input_value("#pick0") == person
+    # Reproduce the bun and blazer case and verify the selected expression
+    # comes from one complete face tile. A wardrobe change must keep the face.
+    page.select_option("#pick1", "30")
+    page.select_option("#pick2", label="ストリート系・制服")
+    page.select_option("#expression", "22")
+    page.select_option("#eyeTone", index=4)
+    page.select_option("#faceProp", "2")
+    page.wait_for_selector("#poster atlas-look.loaded")
+    assert page.evaluate("""async () => {
+      const main = document.querySelector('#poster atlas-look');
+      const inset = document.querySelector('#faceZoom atlas-look');
+      const [, , head, tint, frames] = main.plan.stack;
+      return await inset.ready && inset.blob === main.blob &&
+        head.path.endsWith('/heads/No31.webp') &&
+        head.sx === 4 * 336 && head.sy === 3 * 332 &&
+        tint.path.endsWith('/irises/04.webp') && frames.path.endsWith('/detail/02.webp') &&
+        main.firstChild.naturalWidth === 1120 && main.firstChild.naturalHeight === 2240;
+    }""")
+    page.tap("#changeWear")
+    page.wait_for_selector("#poster atlas-look.loaded")
+    assert page.input_value("#pick1") == "30" and page.input_value("#expression") == "22"
+    page.tap("#quickShuffle")
+    page.wait_for_selector("#poster atlas-look.loaded")
+    assert page.input_value("#pick0") == person and page.input_value("#expression") == "22"
+    page.select_option("#expression", "29")
+    page.wait_for_selector("#poster atlas-look.loaded")
+    assert page.evaluate("""!document.querySelector('#poster atlas-look').plan.stack
+      .some(part => part.path.includes('/irises/'))""")
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert not errors, errors
     browser.close()
