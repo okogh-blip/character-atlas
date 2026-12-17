@@ -101,7 +101,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 }
 #edition{position:absolute;top:10px;left:12px;color:#4d4660;font-size:12px;font-weight:700;pointer-events:none}
 #faceZoom{position:absolute;right:8px;bottom:8px;width:min(30%,132px);min-height:0;aspect-ratio:1;padding:0;background:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 14px #35244830}
-#faceZoom .lens{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#37314a;color:#fff;border:2px solid #fff}
+#faceZoom{cursor:default}#faceZoom .lens{display:none;position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#37314a;color:#fff;border:2px solid #fff}
 #faceZoom .return{display:none}
 #faceZoom[aria-pressed=true]{width:auto;aspect-ratio:auto;min-height:44px;border-radius:12px;padding:0 14px;font-size:13px;color:#37314a}
 #faceZoom[aria-pressed=true] .return{display:inline}
@@ -376,7 +376,7 @@ body:has(#listView[hidden]) footer{display:none}
     <div class="stage-view">
       <button type="button" class="poster" id="poster" aria-label="立ち絵を拡大"></button>
       <span id="edition"></span>
-      <button type="button" id="faceZoom" aria-label="表情を拡大" aria-pressed="false"><span class="lens" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></span><span class="return">全身に戻る</span></button>
+      <button type="button" id="faceZoom" aria-label="顔" aria-pressed="false"><span class="lens" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></span><span class="return">全身に戻る</span></button>
     </div>
     <div class="stage-actions"><div id="wearButtons" role="group" aria-label="服装の切り替え"></div><button type="button" id="compare" aria-pressed="false">見比べる</button><button type="button" id="wearLock" aria-pressed="false"></button></div>
   </div>
@@ -3784,7 +3784,7 @@ function setCloseup(show){
   button.setAttribute('aria-label',show?'全身に戻る':'表情を拡大');
   poster.setAttribute('aria-label',show?'全身に戻る':poster.classList.contains('zoomed')?'立ち絵を縮小':'立ち絵を拡大');
 }
-$('faceZoom').onclick=()=>setCloseup(!$('poster').classList.contains('closeup'));
+$('faceZoom').onclick=null;/* 顔アップ拡大は廃止：右下の丸い顔表示のみ */
 $('poster').onclick=()=>{
   if(comparing)return;
   if($('poster').classList.contains('closeup'))return setCloseup(false);
@@ -4178,7 +4178,7 @@ const initialLook=Number(params.get('look'))-1;
 const defaultLook=params.has('look')?0:14;
 useConcept(Number.isInteger(initialLook)&&concepts[initialLook]?initialLook:defaultLook);
 if(params.get('compare')==='1'&&!$('compare').disabled)$('compare').click();
-if(params.get('face')==='1'&&!$('faceZoom').hidden)setCloseup(true);
+
 
 // Two screens. Each keeps its own scroll position.
 const views={list:$('listView'),mix:$('mixView')}, tabsOf={list:$('viewList'),mix:$('viewMix')}, scrolls={list:0,mix:0};
