@@ -155,7 +155,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
 .stage-actions{display:flex;position:relative;justify-content:center;gap:6px;flex-wrap:wrap}
 #wearButtons{display:contents}
 .stage-actions button[aria-pressed=true]{background:#37314a;color:#fff}
-#changeWear,#compare[aria-pressed=true]{background:#37314a;color:#fff}
+#compare[aria-pressed=true]{background:#37314a;color:#fff}
 .poster.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-inline:8px}
 .frame{position:relative;min-height:0}
 .frame .full{height:calc(100% - 27px)}
@@ -218,7 +218,6 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
       <button id="quickShuffle" aria-label="一枚絵をシャッフル"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 3-2h3m-3-3 3 3-3 3"/></svg> シャッフル</button>
     </div>
     <div class="stage-actions">
-      <button id="changeWear">着替える</button>
       <span id="wearButtons" role="group" aria-label="服装の切り替え"></span>
       <button id="compare" aria-pressed="false">見比べる</button>
     </div>
@@ -2696,7 +2695,7 @@ function renderCards(){const terms=norm($('search').value.trim()).split(/\s+/).f
     tryWear.onclick=()=>{
       chooseWear(showOutfit(d));
       $('mix').scrollIntoView({block:'start'});
-      $('changeWear').focus({preventScroll:true});
+      $('compare').focus({preventScroll:true});
     };
     body.append(tryWear);
     let details=el('details');details.append(el('summary','','設定メモ'));let notes=el('div','notes');for(const [k,v] of [['ギャップ案',d.gap],['好相性',d.match]]){let line=el('div');line.append(el('div','label',k),el('div','',v));notes.append(line)}let sw=el('div');sw.append(el('div','label','テーマ色'),el('span','swatch'),document.createTextNode(`${d.color} / ${d.colorName}`));notes.append(sw);details.append(notes);body.append(details);card.append(body);frag.append(card)}if(!list.length)frag.append(el('p','empty','該当するキャラクターが見つかりません。検索条件を変更してください。'));$('grid').replaceChildren(frag)}
@@ -3086,9 +3085,8 @@ function renderMix(){
     $('compare').setAttribute('aria-pressed','false');
     set('compare','見比べる');
   }
-  $('changeWear').disabled=$('compare').disabled=!next;
-  $('changeWear').title=next?'次の服　'+next.name:'';
-  // Outfit buttons beside 着替える/見比べる, like the 人妻 atlas wear row:
+  $('compare').disabled=!next;
+  // Outfit buttons beside 見比べる, like the 人妻 atlas wear row:
   // one button per outfit of the current character (制服/私服/体操服…),
   // with the current outfit pressed.
   $('wearButtons').replaceChildren(...d.outfits.map(outfit=>{
@@ -3135,7 +3133,6 @@ $('compare').onclick=()=>{
   set('compare',comparing?'1人表示':'見比べる');
   renderMix();
 }
-$('changeWear').onclick=nextWear;
 function setCloseup(show){
   const poster=$('poster'),button=$('faceZoom');
   poster.classList.toggle('closeup',show);
