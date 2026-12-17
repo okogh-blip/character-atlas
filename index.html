@@ -203,7 +203,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
   #quickShuffle svg{width:15px;height:15px}
 }
 </style></head><body>
-<header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">50の属性と102のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全132コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
+<header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">50の属性と102のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全142コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
 <main><div class="wrap">
 <section class="mix" id="mix" aria-label="属性ミックス">
   <div class="stage">
@@ -241,7 +241,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
     <span class="hint" id="hint" role="status"></span>
   </div>
 </section></div>
-<section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 65 TYPES · 132 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
+<section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 70 TYPES · 142 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
 <dialog id="detail" aria-labelledby="detailName"><div class="dialog-head"><div><div class="meta" id="detailMeta"></div><h2 id="detailName"></h2></div><button class="close" id="closeBtn" aria-label="詳細を閉じる">閉じる ×</button></div><div class="dialog-body"><div class="detail-visual"><div id="detailImage"></div><p class="caption" id="imageFilename"></p><div class="reference-actions"><button id="detailWear" hidden>着替える</button><button id="saveLook" hidden>立ち絵を保存</button><a id="referenceSearch" target="_blank" rel="noopener noreferrer">参考画像を検索 ↗</a><button id="singleImport" type="button">このコーデに画像を登録</button><button id="exportImage" type="button" disabled>共有用画像を保存</button><input id="singleFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div><p class="caption" id="singleStatus" role="status">検索結果は参考用です。公開には利用許諾を確認してください。</p></div><div class="detail-info"><p id="detailDesc"></p><div id="mixDetail"></div><div class="tabs" id="tabs" role="tablist" aria-label="コーデ"></div><div id="outfitPanel" role="tabpanel"><h3 class="section-title">アイテム一覧</h3><table class="items"><tbody id="items"></tbody></table><h3 class="section-title">着こなしのポイント</h3><p class="point" id="point"></p></div><details class="study"><summary>参考キャラクターとデザインのヒント</summary><div id="sources"></div></details><h3 class="section-title">画像生成プロンプト</h3><div class="controls"><label>構図<select id="composition"><option value="全身">全身</option><option value="膝から上">膝上</option><option value="胸から上のバストアップ">バストアップ</option></select></label><label>背景<select id="background"><option value="simple">シンプル（テーマ色系）</option><option>放課後の教室</option><option>桜並木の通学路</option><option>落書きのある街角</option><option>夕焼けの屋上</option></select></label></div><label class="check"><input type="checkbox" id="quality" checked>高品質な仕上げを付ける</label><textarea id="prompt" readonly aria-label="画像生成プロンプト"></textarea><div class="copy-row"><button class="primary" id="copyBtn">プロンプトをコピー</button><span class="status" id="copyStatus" role="status"></span></div></div></div></dialog>
 <script>
 'use strict';
@@ -2073,6 +2073,146 @@ const DATA = [
         "name": "私服",
         "clothes": "水色のオーバーサイズパーカー、白いひざ丈スカート、白のスニーカー、イヤホン",
         "point": "家でも外でも楽ちんなゆるコーデ。"
+      }
+    ]
+  },
+  {
+    "no": "66",
+    "name": "負けず嫌い",
+    "category": "性格",
+    "color": "#E5484D",
+    "colorName": "赤",
+    "description": "勝負事では絶対に引かない。負けると悔しくて、次こそはと練習に打ち込む。",
+    "signs": "赤茶の高いポニーテール、アホ毛、握った拳",
+    "speech": "「次は絶対に勝つから！」",
+    "gap": "負けた日はプリンで機嫌が直る",
+    "match": "元気っ子・運動女子",
+    "hair": "赤茶色の高いポニーテール、アホ毛",
+    "eyes": "勝ち気なオレンジの瞳",
+    "expression": "悔しそうに眉を寄せた表情",
+    "accessory": "",
+    "outfits": [
+      {
+        "name": "制服",
+        "clothes": "紺襟のセーラー服、赤いスカーフ、ひざ丈の紺プリーツスカート、紺のハイソックス、ローファー",
+        "point": "高いポニーテールが勝ち気さを物語る。"
+      },
+      {
+        "name": "私服",
+        "clothes": "赤いパーカー、白いTシャツ、デニムのひざ丈スカート、白のスニーカー",
+        "point": "動きやすくて勝負に強いコーデ。"
+      }
+    ]
+  },
+  {
+    "no": "67",
+    "name": "世話焼き",
+    "category": "性格",
+    "color": "#F2994A",
+    "colorName": "橙",
+    "description": "困っている人を見ると放っておけない。絆創膏から予備のハンカチまで何でも持っている。",
+    "signs": "栗色のお団子ヘア、編み込み、ポーチ",
+    "speech": "「大丈夫？ これ使いなよ」",
+    "gap": "自分のことは後回しにしがち",
+    "match": "おっとり系・マネージャー",
+    "hair": "栗色のお団子ヘア、編み込み入り",
+    "eyes": "優しい茶色の瞳",
+    "expression": "面倒見のいい笑顔",
+    "accessory": "ポーチ",
+    "outfits": [
+      {
+        "name": "制服",
+        "clothes": "紺襟のセーラー服、橙色のスカーフ、ひざ丈の紺プリーツスカート、紺のハイソックス、ローファー、ポーチ",
+        "point": "ポーチの中身はクラスの救急箱。"
+      },
+      {
+        "name": "私服",
+        "clothes": "橙色のカーディガン、白いブラウス、茶色いロングスカート、茶色いローファー、トートバッグ",
+        "point": "温かみのある色でまとめたお姉さんコーデ。"
+      }
+    ]
+  },
+  {
+    "no": "68",
+    "name": "人見知り",
+    "category": "性格",
+    "color": "#9AA0A6",
+    "colorName": "灰色",
+    "description": "初対面では言葉が出てこないが、慣れた相手にはよく笑う。静かな場所が好き。",
+    "signs": "黒髪ロング、長め前髪が片目にかかる、抱えたカバン",
+    "speech": "「あ、あの……よろしく」",
+    "gap": "動物とはすぐ仲良くなれる",
+    "match": "図書委員・クーデレ",
+    "hair": "黒髪ロングストレート、長めの前髪が片目にかかる",
+    "eyes": "控えめな灰色の瞳",
+    "expression": "視線を逸らした恥ずかしそうな表情",
+    "accessory": "学生カバン",
+    "outfits": [
+      {
+        "name": "制服",
+        "clothes": "紺襟のセーラー服、灰色のスカーフ、ひざ丈の紺プリーツスカート、紺のハイソックス、ローファー、学生カバン",
+        "point": "前髪の影に隠れるのが落ち着く。"
+      },
+      {
+        "name": "私服",
+        "clothes": "灰色のオーバーサイズニット、白いロングスカート、白のスニーカー、小さなショルダーバッグ",
+        "point": "包まれるようなゆるニットが安心する。"
+      }
+    ]
+  },
+  {
+    "no": "69",
+    "name": "楽観主義",
+    "category": "性格",
+    "color": "#F2C230",
+    "colorName": "黄色",
+    "description": "何が起きても「なんとかなる」が口癖。その明るさに周りも救われる。",
+    "signs": "金茶のショートウェーブボブ、花のヘアピン、能天気な笑顔",
+    "speech": "「大丈夫大丈夫、なんとかなるよ！」",
+    "gap": "締切だけは本当に危ない",
+    "match": "元気っ子・笑い上戸",
+    "hair": "金茶色のショートウェーブボブ、花のヘアピン",
+    "eyes": "明るい緑の瞳",
+    "expression": "能天気な笑顔",
+    "accessory": "花のヘアピン",
+    "outfits": [
+      {
+        "name": "制服",
+        "clothes": "紺襟のセーラー服、黄色いスカーフ、ひざ丈の紺プリーツスカート、紺のハイソックス、ローファー",
+        "point": "黄色いスカーフみたいに周りを明るくする。"
+      },
+      {
+        "name": "私服",
+        "clothes": "黄色いブラウス、白いひざ丈スカート、白のスニーカー、かごバッグ",
+        "point": "太陽みたいな黄色がトレードマーク。"
+      }
+    ]
+  },
+  {
+    "no": "70",
+    "name": "涙もろい",
+    "category": "性格",
+    "color": "#F4A6C0",
+    "colorName": "ピンク",
+    "description": "感動するとすぐ涙が出る。映画でも友達の話でも、ハンカチが手放せない。",
+    "signs": "淡ピンクブラウンの低いツインテール、潤んだ瞳、ハンカチ",
+    "speech": "「うぅ……よかったねぇ」",
+    "gap": "笑いすぎても泣く",
+    "match": "天然・世話焼き",
+    "hair": "淡いピンクブラウンの低いツインテール、ゆる巻き",
+    "eyes": "潤んだピンクの瞳",
+    "expression": "今にも泣きそうな困り眉",
+    "accessory": "ハンカチ",
+    "outfits": [
+      {
+        "name": "制服",
+        "clothes": "紺襟のセーラー服、ピンクのスカーフ、ひざ丈の紺プリーツスカート、紺のハイソックス、ローファー、ハンカチ",
+        "point": "低いツインテールと潤んだ瞳が涙もろさの証。"
+      },
+      {
+        "name": "私服",
+        "clothes": "ピンクのカーディガン、白いワンピース、白のスニーカー、小さなショルダーバッグ",
+        "point": "淡いピンクでまとめた柔らかいコーデ。"
       }
     ]
   }
