@@ -153,6 +153,8 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
 @media(max-width:720px){.stage .poster:not(.zoomed){height:clamp(310px,43svh,450px)}}
 @media(max-width:380px){#reroll svg{display:none}.studio .actions button{font-size:12px}}
 .stage-actions{display:flex;position:relative;justify-content:center;gap:6px;flex-wrap:wrap}
+#wearButtons{display:contents}
+.stage-actions button[aria-pressed=true]{background:#37314a;color:#fff}
 #changeWear,#compare[aria-pressed=true]{background:#37314a;color:#fff}
 .poster.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-inline:8px}
 .frame{position:relative;min-height:0}
@@ -217,6 +219,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
     </div>
     <div class="stage-actions">
       <button id="changeWear">着替える</button>
+      <span id="wearButtons" role="group" aria-label="服装の切り替え"></span>
       <button id="compare" aria-pressed="false">見比べる</button>
     </div>
     <span class="edition" id="edition"></span>
@@ -3085,6 +3088,17 @@ function renderMix(){
   }
   $('changeWear').disabled=$('compare').disabled=!next;
   $('changeWear').title=next?'次の服　'+next.name:'';
+  // Outfit buttons beside 着替える/見比べる, like the 人妻 atlas wear row:
+  // one button per outfit of the current character (制服/私服/体操服…),
+  // with the current outfit pressed.
+  $('wearButtons').replaceChildren(...d.outfits.map(outfit=>{
+    const b=el('button','',outfit.name);
+    b.type='button';
+    b.setAttribute('aria-pressed',String(outfit===o));
+    b.setAttribute('aria-label',d.name+'の'+outfit.name+'を見る');
+    b.onclick=()=>chooseWear(outfit);
+    return b;
+  }));
   if(slot>=0)renderGallery(Math.floor(slot/14));
   [...$('gallery').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i+14*galleryPage===slot)));
   const poster=$('poster');
