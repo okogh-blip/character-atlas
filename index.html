@@ -203,7 +203,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
   #quickShuffle svg{width:15px;height:15px}
 }
 </style></head><body>
-<header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">50の属性と102のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全142コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
+<header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">70の属性と142のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全142コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
 <main><div class="wrap">
 <section class="mix" id="mix" aria-label="属性ミックス">
   <div class="stage">
@@ -2559,7 +2559,7 @@ function syncLocks(){
     count===1?'固定条件に合う一枚絵は1枚です。別の絵を選ぶには鍵を外してください。':
     (fixed?'鍵で'+fixed+'項目を固定中。':'')+'一枚絵は'+count+'枚。'+(fixed?'':'鍵で条件を固定できます。'));
 }
-let comparing=false, shown=null;
+let comparing=false, shown=null, posterToken=0;
 // Every choice shows a finished illustration. After a selector changes, show
 // the one that keeps the most of the other choices and every locked one.
 function showChoice(i){
@@ -2702,6 +2702,7 @@ function portraitCrop(src){
     frame.style.setProperty('--focus-y',-center[1]+'%');
   }
   const img=el('img');
+  img.decoding='async';
   img.src=src;
   img.alt='';
   frame.append(img);
@@ -2709,6 +2710,7 @@ function portraitCrop(src){
 }
 function mixImage(m,className){
   const img=el('img',className);
+  img.decoding='async';
   img.alt=[m.person.name,m.face.hair,m.face.eyes,m.face.accessory,m.d.name+'・'+m.o.name,m.pose].filter(Boolean).join('、');
   img.src=m.special.src;
   return img;
@@ -2752,7 +2754,16 @@ function renderMix(){
       frame.append(mixImage(look,'full'),el('span','wearName',look.o.name));
       return frame;
     }));
-  }else poster.replaceChildren(mixImage(m,'full'));
+  }else{
+    const img=mixImage(m,'full'), token=++posterToken;
+    const show=()=>{if(token===posterToken)poster.replaceChildren(img)};
+    if(img.complete&&img.naturalWidth)show();
+    else{
+      img.onload=show;
+      img.onerror=show;
+      if(!poster.children.length)poster.replaceChildren(img);
+    }
+  }
 }
 $('compare').onclick=()=>{
   comparing=!comparing;
@@ -2965,4 +2976,20 @@ if(params.get('face')==='1'&&!$('faceZoom').hidden)setCloseup(true);
 renderCards();
 initImages();
 loadOutfitFiles();
+// Preload every shuffle illustration in the background so shuffling
+// never waits on the network (on slow connections the poster used to
+// sit blank and the shuffle looked stopped).
+(function preloadIllustrations(){
+  const srcs=[...new Set(illustrations.map(look=>look.src))];
+  let i=0;
+  const step=()=>{
+    const end=Math.min(i+6,srcs.length);
+    for(;i<end;i++){const im=new Image();im.decoding='async';im.src=srcs[i]}
+    if(i<srcs.length){
+      if(window.requestIdleCallback)requestIdleCallback(step,{timeout:1500});
+      else setTimeout(step,250);
+    }
+  };
+  step();
+})();
 </script></body></html>
