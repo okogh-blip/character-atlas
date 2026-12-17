@@ -3498,6 +3498,19 @@ concepts.forEach((c,slot)=>{
   illustrations.push({...c,slot,src:mixPath(slot)},
     {...c,slot,o,pose,design,second:true,src:mixPath(slot,true)});
 });
+// Extra outfit drawings for mix examples, so compare view shows the same
+// character in all four outfit patterns.
+const extraLooks=[
+ {slot:0,o:'体操服',src:'assets/images/Mix01-gym.webp'},
+ {slot:0,o:'部活',src:'assets/images/Mix01-club.webp'},
+ {slot:1,o:'私服',src:'assets/images/Mix02-casual.webp'},
+ {slot:1,o:'体操服',src:'assets/images/Mix02-gym.webp'},
+ {slot:2,o:'体操服',src:'assets/images/Mix03-gym.webp'},
+ {slot:2,o:'部活',src:'assets/images/Mix03-club.webp'},
+ {slot:3,o:'体操服',src:'assets/images/Mix04-gym.webp'},
+ {slot:3,o:'部活',src:'assets/images/Mix04-club.webp'}
+];
+extraLooks.forEach(e=>{const c=concepts[e.slot];illustrations.push({...c,slot:e.slot,o:e.o,src:e.src})});
 const lookKey=({p,h,w,o})=>[p,h,w,o].join('/');
 const artByKey=new Map(illustrations.map(look=>[lookKey(look),look]));
 const locked=i=>controls[i].lock.getAttribute('aria-pressed')==='true';
