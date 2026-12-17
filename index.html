@@ -3785,7 +3785,7 @@ function renderMix(){
   set('mixLine',slot<0?d.speech:person.speech);
   const note=slot<0&&d.category!=='性格'?'性格は「'+person.name+'」のイメージ。':'';
   set('mixLook',note+face.hair+'、'+face.eyes+'。'+pose+'。');
-  set('edition',slot<0?'図鑑 No.'+d.no:'作例 '+(slot+1)+' / '+concepts.length);
+  set('edition','No.'+d.no);
   renderPicks(m);
   const slots=wearSlots(d), onShow=slots.map(set=>set.includes(o)?o:set[0]);
   $('wearButtons').replaceChildren(...slots.map((set,i)=>{
