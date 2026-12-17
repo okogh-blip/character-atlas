@@ -3581,8 +3581,9 @@ function lookFor(outfit){
 }
 // Only pictures of the very character on show belong side by side.
 function comparable(m,outfits){
-  return m.slot<0?outfits:m.d.outfits.filter(o=>artByKey.has(lookKey({p:+m.person.no,h:+m.face.no,w:+m.d.no,o:o.name})))
-    .sort((x,y)=>wearOrder(x)-wearOrder(y));
+  // Always show all four outfit patterns; currentMix() falls back to the
+  // catalog illustration for outfits without special mix art.
+  return [...outfits].sort((x,y)=>wearOrder(x)-wearOrder(y));
 }
 function chooseWear(outfit){selectIllustration(lookFor(outfit),controls[3].select.selectedIndex)}
 function selectIllustration(look,scene){
