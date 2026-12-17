@@ -3713,6 +3713,8 @@ function renderMix(){
     inset.setAttribute('aria-hidden','true');
     zoom.prepend(inset);
   }
+  // A picture still loading for the last view must not replace this one.
+  const token=++posterToken;
   if(comparing){
     // Every outfit drawn for this character, side by side.
     poster.replaceChildren(...onShow.map(outfit=>currentMix(outfit)).map(look=>{
@@ -3721,7 +3723,7 @@ function renderMix(){
       return frame;
     }));
   }else{
-    const img=mixImage(m,'full'), token=++posterToken;
+    const img=mixImage(m,'full');
     const show=()=>{if(token===posterToken)poster.replaceChildren(img)};
     if(img.complete&&img.naturalWidth)show();
     else{

@@ -220,6 +220,14 @@ with sync_playwright() as pw:
     assert page.is_visible("#saveLook")
     page.tap("#closeBtn")
 
+    # Comparing while a picture is still on its way keeps the comparison.
+    slow = context.new_page()
+    slow.route("**/*.webp", lambda route: (slow.wait_for_timeout(150), route.continue_()))
+    slow.goto(site.rstrip("/") + "/?look=3&compare=1", wait_until="load")
+    slow.wait_for_timeout(600)
+    assert slow.locator("#poster .frame").count() == 4
+    slow.close()
+
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert not errors, errors
     browser.close()
