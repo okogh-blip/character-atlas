@@ -101,11 +101,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .poster.zoomed~#faceZoom,.poster.pair~#edition{display:none}
 .portrait-crop{position:absolute;inset:0;overflow:hidden;border-radius:50%;pointer-events:none;background:#fff}
 .portrait-crop img{position:absolute;top:50%;left:50%;width:auto;height:430%;max-width:none;transform:translate(var(--focus-x,-50%),var(--focus-y,-12.5%))}
+.stage{container-type:inline-size}
 .stage-actions{display:flex;gap:6px}
 #wearButtons{display:flex;flex:1;gap:4px;background:#ffffffb8;border-radius:12px;padding:3px;min-width:0}
 #wearButtons button{flex:1;min-width:0;min-height:40px;padding:0 4px;border:0;border-radius:9px;background:none;color:#3c3149;font-size:13px;line-height:1.25}
 #wearButtons button[aria-pressed=true],#compare[aria-pressed=true]{background:#37314a;color:#fff}
-#compare{min-height:46px;padding:0 14px;border:0;border-radius:12px;background:#ffffffb8;color:#3c3149;font-size:13px}
+#compare,#wearLock{min-height:46px;border:0;border-radius:12px;background:#ffffffb8;color:#3c3149;font-size:13px}
+#compare{padding:0 12px;white-space:nowrap}
+#wearLock{flex:none;display:grid;place-content:center;justify-items:center;gap:1px;width:50px;padding:0;font-size:11px;line-height:1.2}
+#wearLock[aria-pressed=false] .latch{transform:translate(8px,0)}
+:is(#wearButtons button,#compare){position:relative}
+/* 固定中のボタンは色と小さな錠で示す */
+.stage-actions .held{background:#b4325a!important;color:#fff!important}
+.held>.badge{position:absolute;right:3px;top:3px;width:10px;height:10px;stroke-width:2.6}
+@container (max-width:334px){
+ .stage-actions{flex-wrap:wrap}
+ #wearButtons{flex:1 0 100%}
+ #compare{flex:1}
+ #wearLock{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}
 .gallery button{position:relative;min-height:0;padding:0;aspect-ratio:1;border:2px solid #fff;border-radius:50%;background:#fff;overflow:hidden}
 .gallery button[aria-pressed=true]{border-color:#37314a;box-shadow:0 0 0 2px #37314a}
@@ -260,6 +274,7 @@ body:has(#listView[hidden]) footer{display:none}
  .poster.zoomed{min-height:0;height:78svh}
  #faceZoom{width:104px}
  #wearButtons button{padding:0 1px}
+ #compare{padding:0 9px}
  :is(#wearButtons,.tabs) button{text-wrap:balance}
  .gallery{display:flex;overflow-x:auto;gap:8px;margin-inline:-12px;padding:3px 12px;scrollbar-width:none}
  .gallery::-webkit-scrollbar{display:none}
@@ -326,7 +341,7 @@ body:has(#listView[hidden]) footer{display:none}
       <span id="edition"></span>
       <button type="button" id="faceZoom" aria-label="表情を拡大" aria-pressed="false"><span class="lens" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></span><span class="return">全身に戻る</span></button>
     </div>
-    <div class="stage-actions"><div id="wearButtons" role="group" aria-label="服装の切り替え"></div><button type="button" id="compare" aria-pressed="false">見比べる</button></div>
+    <div class="stage-actions"><div id="wearButtons" role="group" aria-label="服装の切り替え"></div><button type="button" id="compare" aria-pressed="false">見比べる</button><button type="button" id="wearLock" aria-pressed="false"></button></div>
     <div class="gallery" id="gallery" role="group" aria-label="描き下ろしの作例28組"></div>
   </div>
   <div class="studio">
@@ -3420,7 +3435,7 @@ const controls=optionSets.map(([name,options],i)=>{
   $('picks').append(row);
   return {select,lock,thumb,value};
 });
-const unlock=()=>controls.forEach(({lock})=>lock.setAttribute('aria-pressed','false'));
+const unlock=()=>{wearHeld=false;controls.forEach(({lock})=>lock.setAttribute('aria-pressed','false'))};
 $('unlockAll').onclick=()=>{unlock();syncLocks();$('reroll').focus({preventScroll:true})};
 function mixPath(i,second=false){return 'assets/images/Mix'+String(i+1).padStart(2,'0')+(second?'-alt':'')+'.webp'}
 // Match a catalog portrait to a personality control for switching to parts.
@@ -3448,11 +3463,17 @@ concepts.forEach((c,slot)=>{
 const lookKey=({p,h,w,o})=>[p,h,w,o].join('/');
 const artByKey=new Map(illustrations.map(look=>[lookKey(look),look]));
 const locked=i=>controls[i].lock.getAttribute('aria-pressed')==='true';
+// The lock beside the outfit buttons keeps the kind of outfit on show, and the
+// side-by-side view if that is open, while the character changes.
+let wearHeld=false;
+const wearKind=name=>name.includes('制服')?'制服':['私服','体操服'].includes(name)?name:'部活';
+const currentWear=()=>wearKind(wardrobe[controls[2].select.selectedIndex].o.name);
+const fitsWear=look=>!wearHeld||(currentWear()==='制服'?look.o.includes('制服'):look.o===currentWear());
 function matchingArt(){
   const [p,h,w]=controls.map(c=>c.select.selectedIndex);
   const wear=wardrobe[w];
   const [fixedPerson,fixedHair,fixedWear]=controls.map((_,i)=>locked(i));
-  return illustrations.filter(look=>
+  return illustrations.filter(look=>fitsWear(look)&&
     (!fixedPerson||look.p===+personalities[p].no)&&(!fixedHair||look.h===+DATA[h].no)&&
     (!fixedWear||(look.w===+wear.d.no&&look.o===wear.o.name)));
 }
@@ -3460,13 +3481,31 @@ function syncLocks(){
   const fixed=controls.filter((_,i)=>locked(i)).length;
   const count=matchingArt().length;
   controls.forEach(({lock},i)=>lock.lastChild.textContent=locked(i)?'固定中':'固定');
-  $('unlockAll').hidden=!fixed;
+  $('unlockAll').hidden=!fixed&&!wearHeld;
+  renderWearLock();
   $('reroll').disabled=fixed===4||count<2;
   set('hint',fixed===4?'すべて固定中です。シャッフルするには固定を外してください。':
     count<2?'この条件の絵は1枚だけです。シャッフルするには固定を外してください。':
+    wearHeld&&comparing?`見比べる表示のまま、${count}組からシャッフルします。`:
+    wearHeld&&!fixed?`${currentWear()}の${count}枚からシャッフルします。`:
     fixed?`固定した条件に合う${count}枚からシャッフルします。`:
     `全${count}枚からシャッフルします。残したい条件は「固定」を押してください。`);
 }
+const padlock='<rect x="5" y="10" width="14" height="11" rx="2"/><path class="latch" d="M8 10V7a4 4 0 0 1 8 0v3"/>';
+function renderWearLock(){
+  const button=$('wearLock');
+  button.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">'+padlock+'</svg><span>'+(wearHeld?'固定中':'固定')+'</span>';
+  button.setAttribute('aria-pressed',String(wearHeld));
+  button.setAttribute('aria-label',(comparing?'見比べる表示':currentWear())+'を固定してシャッフル');
+  button.classList.toggle('held',wearHeld);
+  for(const b of [...$('wearButtons').children,$('compare')]){
+    const on=wearHeld&&b.getAttribute('aria-pressed')==='true';
+    b.classList.toggle('held',on);
+    b.querySelector('.badge')?.remove();
+    if(on)b.insertAdjacentHTML('beforeend','<svg class="badge" viewBox="0 0 24 24" aria-hidden="true">'+padlock+'</svg>');
+  }
+}
+$('wearLock').onclick=()=>{wearHeld=!wearHeld;syncLocks()};
 let comparing=false, shown=null, posterToken=0;
 // Every choice shows a finished illustration. After a selector changes, show
 // the one that keeps the most of the other choices and every locked one.
@@ -3476,7 +3515,7 @@ function showChoice(i){
   const traits=[look=>look.p===+personalities[p].no,look=>look.h===+DATA[h].no,
     look=>look.w===+wear.d.no&&look.o===wear.o.name];
   const pool=illustrations.filter(look=>
-    traits[i](look)&&traits.every((has,j)=>j===i||!locked(j)||has(look)));
+    traits[i](look)&&fitsWear(look)&&traits.every((has,j)=>j===i||!locked(j)||has(look)));
   const scene=controls[3].select.selectedIndex;
   if(!pool.length){
     selectIllustration(shown,scene);
@@ -3584,7 +3623,7 @@ const drawn=new Set();
 function reroll(){
   const pool=matchingArt();
   if(!pool.length||$('reroll').disabled)return;
-  const filter=controls.slice(0,3).map(({select},i)=>locked(i)?select.value:'*').join('/');
+  const filter=controls.slice(0,3).map(({select},i)=>locked(i)?select.value:'*').concat(wearHeld?currentWear():'*').join('/');
   if(filter!==lastFilter){
     drawn.clear();
     lastFilter=filter;
@@ -3634,17 +3673,20 @@ function renderMix(){
   set('mixLook',note+face.hair+'、'+face.eyes+'。'+pose+'。');
   set('edition',slot<0?'図鑑 No.'+d.no:'作例 '+(slot+1)+' / '+concepts.length);
   renderPicks(m);
-  const outfits=drawnOutfits(m);
+  // Same order for everyone, so the buttons stay put while shuffling.
+  const place=x=>x.name.includes('制服')?0:1+['私服','体操服','部活'].indexOf(x.name)||9;
+  const outfits=[...drawnOutfits(m)].sort((x,y)=>place(x)-place(y));
   if(outfits.length<2&&comparing)setComparing(false);
   $('compare').disabled=outfits.length<2;
   $('wearButtons').replaceChildren(...outfits.map(outfit=>{
     const b=el('button','',outfit.name);
     b.type='button';
-    b.setAttribute('aria-pressed',String(outfit===o));
+    b.setAttribute('aria-pressed',String(!comparing&&outfit===o));
     b.setAttribute('aria-label',outfit.name+'を見る');
     b.onclick=()=>{setComparing(false);chooseWear(outfit)};
     return b;
   }));
+  renderWearLock();
   [...$('gallery').children].forEach((b,i)=>{
     const on=i===slot;
     b.setAttribute('aria-pressed',String(on));
@@ -3684,7 +3726,6 @@ function renderMix(){
 function setComparing(on){
   comparing=on;
   $('compare').setAttribute('aria-pressed',String(on));
-  set('compare',on?'1人表示':'見比べる');
   if(on)$('poster').classList.remove('zoomed');
 }
 $('compare').onclick=()=>{setComparing(!comparing);renderMix()};
@@ -3703,7 +3744,7 @@ $('poster').onclick=()=>{
   $('poster').setAttribute('aria-label',enlarged?'立ち絵を縮小':'立ち絵を拡大');
 };
 $('reroll').onclick=()=>{
-  setComparing(false);
+  if(!wearHeld)setComparing(false);
   reroll();
   // Keep the new picture in view when shuffling from further down the page.
   if($('poster').getBoundingClientRect().top<0)
@@ -3748,7 +3789,7 @@ function available(i){
   const [p,h,w]=controls.map(c=>c.select.selectedIndex), wear=wardrobe[w];
   const has=[look=>look.p===+personalities[p].no,look=>look.h===+DATA[h].no,
     look=>look.w===+wear.d.no&&look.o===wear.o.name];
-  const pool=illustrations.filter(look=>has.every((ok,j)=>j===i||!locked(j)||ok(look)));
+  const pool=illustrations.filter(look=>fitsWear(look)&&has.every((ok,j)=>j===i||!locked(j)||ok(look)));
   const keys=new Set(pool.map(look=>i===0?look.p:i===1?look.h:look.w+'/'+look.o));
   return i===3?()=>true:x=>keys.has(i===2?+x.d.no+'/'+x.o.name:+x.no);
 }
@@ -3759,7 +3800,7 @@ function openPicker(i){
   set('pickerTitle',optionSets[i][0]+'を選ぶ');
   const {kinds}=pickerSets[i];
   $('pickerTools').hidden=i===3;
-  $('pickerChips').hidden=!kinds;
+  $('pickerChips').hidden=!kinds||i===2&&wearHeld;
   $('pickerChips').replaceChildren(...(kinds?['すべて',...kinds]:[]).map((name,j)=>{
     const b=el('button','chip',name);
     b.type='button';

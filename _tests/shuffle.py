@@ -144,6 +144,52 @@ with sync_playwright() as pw:
     page.tap("#unlockAll")
     assert page.is_hidden("#unlockAll")
 
+    # The outfit lock keeps the outfit, or the side-by-side view, on show.
+    page.evaluate("""() => {
+      const total = {制服: 0, 私服: 0, 体操服: 0, 部活: 0};
+      for (const look of illustrations)
+        if (look.o.includes('制服')) total.制服++; else if (look.o in total) total[look.o]++;
+      for (const kind in total) {
+        selectIllustration(illustrations.find(x => x.slot < 0 && x.o === kind), 0);
+        $('wearLock').click();
+        const seen = new Set();
+        for (let i = 0; i < total[kind]; i++) {
+          $('reroll').click();
+          seen.add(shown.src);
+          if (!(kind === '制服' ? shown.o.includes(kind) : shown.o === kind) || comparing)
+            throw Error('Outfit not kept: ' + kind + ' ' + shown.title);
+          const held = document.querySelectorAll('#wearButtons .held');
+          if (held.length !== 1 || !held[0].querySelector('.badge')) throw Error('Not marked: ' + kind);
+        }
+        if (seen.size !== total[kind]) throw Error(kind + ' dealt ' + seen.size + ' of ' + total[kind]);
+        $('compare').click();
+        let person = currentMix().d;
+        for (let i = 0; i < 20; i++) {
+          $('reroll').click();
+          const frames = document.querySelectorAll('#poster .frame').length, m = currentMix();
+          if (!comparing || frames !== m.d.outfits.length) throw Error('Comparison not kept: ' + kind);
+          if (m.face === person) throw Error('Same character: ' + person.name);
+          person = m.face;
+        }
+        $('compare').click();
+        $('unlockAll').click();
+        if (wearHeld) throw Error('Still held');
+      }
+      $('compare').click();
+      $('reroll').click();
+      if (comparing) throw Error('Comparison should end without the lock');
+      // With the lock on, the pickers only offer that kind of outfit.
+      selectIllustration(illustrations.find(x => x.slot < 0 && x.o === '体操服'), 0);
+      $('wearLock').click();
+      for (let k = 0; k < personalities.length; k++) {
+        if (!available(0)(personalities[k])) continue;
+        controls[0].select.selectedIndex = k;
+        controls[0].select.onchange();
+        if (shown.o !== '体操服' || shown.p !== +personalities[k].no) throw Error('Picker: ' + personalities[k].name);
+      }
+      $('wearLock').click();
+    }""")
+
     # The detail view shows and can save the same illustration.
     shown = page.locator("#poster > img.full").get_attribute("src")
     page.tap("#mixOpen")
