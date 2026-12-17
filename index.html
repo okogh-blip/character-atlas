@@ -2525,8 +2525,13 @@ const personalityByRole=[
   7,10,14,13,9,5,4,10,4,14,3,6,
   4,11,5,1,12,2,11,4,4,1,14,10
 ];
+// Characters added after No.50: personality types map to themselves,
+// other attributes map to a fitting personality. Without this, p was
+// undefined for No.51+ and selecting one broke the shuffle.
+const personalityByNewRole={54:51,55:10,56:9,57:11,58:4,59:5,60:13,61:9,62:5,63:2,64:4,65:3};
 const illustrations=wardrobe.map(({d,o})=>({
-  p:+d.no<=14?+d.no:personalityByRole[+d.no-15],h:+d.no,w:+d.no,o:o.name,
+  p:d.category==='性格'?+d.no:(personalityByRole[+d.no-15]??personalityByNewRole[+d.no]??5),
+  h:+d.no,w:+d.no,o:o.name,
   src:portraitPath(d,o),slot:-1,title:d.name+'・'+o.name,pose:d.expression,design:o.point
 }));
 concepts.forEach((c,slot)=>{
@@ -2594,10 +2599,15 @@ function nextWear(){
   if(next)chooseWear(next);
 }
 function selectIllustration(look,scene){
-  controls[0].select.selectedIndex=personalities.indexOf(byId(look.p));
-  controls[1].select.selectedIndex=DATA.indexOf(byId(look.h));
-  controls[2].select.selectedIndex=wardrobe.findIndex(({d,o})=>+d.no===look.w&&o.name===look.o);
-  controls[3].select.selectedIndex=scene;
+  if(!look)return;
+  const p=personalities.indexOf(byId(look.p)),h=DATA.indexOf(byId(look.h)),
+    w=wardrobe.findIndex(({d,o})=>+d.no===look.w&&o.name===look.o);
+  // Never leave a selector at -1: currentMix() would throw and the
+  // shuffle would appear to stop.
+  controls[0].select.selectedIndex=p<0?0:p;
+  controls[1].select.selectedIndex=h<0?0:h;
+  controls[2].select.selectedIndex=w<0?0:w;
+  controls[3].select.selectedIndex=scene<0?0:scene;
   renderMix();
 }
 function useConcept(i){
