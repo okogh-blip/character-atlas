@@ -3111,12 +3111,16 @@ function renderMix(){
     zoom.prepend(inset);
   }
   if(comparing){
-    poster.replaceChildren(...[m,currentMix(next)].map(look=>{
+    // Show every outfit of the current character side by side
+    // (制服・私服・体操服…), not just the current and next one.
+    poster.style.gridTemplateColumns=`repeat(${d.outfits.length},minmax(0,1fr))`;
+    poster.replaceChildren(...d.outfits.map(outfit=>currentMix(outfit)).map(look=>{
       const frame=el('span','frame');
       frame.append(mixImage(look,'full'),el('span','wearName',look.o.name));
       return frame;
     }));
   }else{
+    poster.style.gridTemplateColumns='';
     const img=mixImage(m,'full'), token=++posterToken;
     const show=()=>{if(token===posterToken)poster.replaceChildren(img)};
     if(img.complete&&img.naturalWidth)show();
