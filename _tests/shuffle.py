@@ -144,6 +144,28 @@ with sync_playwright() as pw:
     page.tap("#unlockAll")
     assert page.is_hidden("#unlockAll")
 
+    # No control may move, whatever the picture, its text or its outfits.
+    for width, height in ((390, 844), (820, 1106), (1440, 900)):
+        page.set_viewport_size({"width": width, "height": height})
+        moved = page.evaluate("""() => {
+          const spots = {};
+          for (const look of illustrations) for (const pair of [false, true]) {
+            setComparing(pair);
+            selectIllustration(look, 0);
+            for (const e of document.querySelectorAll('#mixView button, #poster, #mixName, #hint')) {
+              if (e.closest('#gallery') || !e.offsetWidth) continue;
+              const r = e.getBoundingClientRect();
+              const key = e.id || e.textContent.replace(/[0-9/]/g, '').slice(0, 3) + e.className;
+              (spots[key] ??= new Set()).add([r.x, r.y, r.width, r.height].map(Math.round).join());
+            }
+          }
+          setComparing(false);
+          return ['poster', 'compare', 'wearLock', 'reroll', 'mixOpen', 'undo', 'mixName', 'hint', '制服', '私服', '体操服', '部活']
+            .filter(key => spots[key]?.size !== 1);
+        }""")
+        assert not moved, (width, moved)
+    page.set_viewport_size({"width": 390, "height": 844})
+
     # The outfit lock keeps the outfit, or the side-by-side view, on show.
     page.evaluate("""() => {
       const total = {制服: 0, 私服: 0, 体操服: 0, 部活: 0};
@@ -167,7 +189,7 @@ with sync_playwright() as pw:
         for (let i = 0; i < 20; i++) {
           $('reroll').click();
           const frames = document.querySelectorAll('#poster .frame').length, m = currentMix();
-          if (!comparing || frames !== m.d.outfits.length) throw Error('Comparison not kept: ' + kind);
+          if (!comparing || frames !== 4) throw Error('Comparison not kept: ' + kind);
           if (m.face === person) throw Error('Same character: ' + person.name);
           person = m.face;
         }
@@ -191,6 +213,7 @@ with sync_playwright() as pw:
     }""")
 
     # The detail view shows and can save the same illustration.
+    page.wait_for_function("document.querySelector('#poster > img.full')?.getAttribute('src') === shown.src")
     shown = page.locator("#poster > img.full").get_attribute("src")
     page.tap("#mixOpen")
     assert page.locator("#detailImage img").get_attribute("src") == shown

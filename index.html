@@ -61,14 +61,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chip[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 #count{padding-block:14px 10px;font-size:13px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:16px;padding-bottom:40px}
-.card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;padding:0;text-align:left;font-weight:400;overflow:hidden;border-radius:var(--radius);box-shadow:var(--shadow);scroll-margin:130px 0 90px;content-visibility:auto;contain-intrinsic-size:auto 340px}
+.card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;padding:0;text-align:left;font-weight:400;overflow:hidden;border-radius:var(--radius);box-shadow:var(--shadow);scroll-margin:130px 0 90px}
 .card .image{aspect-ratio:3/4;border-bottom:3px solid var(--theme)}
 .card .image img.portrait{height:138%;width:100%;inset:0 0 auto;object-fit:contain;object-position:50% 0;padding-top:4%}
 .card .image{flex:none}
 .card-body{display:block;padding:9px 12px 12px}
 .card-name{display:flex;align-items:baseline;gap:7px;font-weight:800;font-size:16px;line-height:1.4}
 .card-name small{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.card-signs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.55;color:var(--muted);margin-top:2px}
+.card-signs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:3.1em;font-size:12px;line-height:1.55;color:var(--muted);margin-top:2px}
 .empty{grid-column:1/-1;padding:40px 16px;text-align:center;color:var(--muted)}
 .empty button{display:block;margin:14px auto 0}
 .image{position:relative;display:grid;place-items:center;width:100%;overflow:hidden;background:#fff;color:#4a4658}
@@ -82,15 +82,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stage{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 20px;min-width:0;
  background:linear-gradient(130deg,color-mix(in srgb,var(--mix1) 26%,white),color-mix(in srgb,var(--mix2) 16%,white))}
 .stage-view{position:relative;flex:1;display:flex;flex-direction:column}
-.poster{position:relative;flex:1;width:100%;min-height:420px;padding:0;border:0;border-radius:14px;background:#fff;overflow:hidden;cursor:zoom-in}
-.poster .full{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding-block:2%}
-.poster.closeup .full{object-fit:cover;object-position:50% 0;padding:0}
+.poster{position:relative;flex:1;contain:size;width:100%;min-height:420px;padding:0;border:0;border-radius:14px;background:#fff;overflow:hidden;cursor:zoom-in}
+/* 縦横比の違う絵でも人物の大きさと位置が変わらないよう、高さを基準に収める */
+.poster .full{position:absolute;inset:0;margin:auto;width:100%;height:min(100%,calc(100cqw / .49));object-fit:contain;padding-block:2%}
+.poster.closeup .full{object-fit:cover;object-position:50% 0;padding:0;height:100%}
 .poster.zoomed{min-height:76svh}
 .poster.zoomed,.poster.closeup{cursor:zoom-out}
-.poster.pair{display:grid;gap:4px;padding:8px 8px 0;cursor:default}
-.frame{position:relative;min-height:0}
-.frame .full{height:calc(100% - 28px)}
-.frame-name{position:absolute;bottom:4px;left:0;right:0;text-align:center;color:#3b304a;font-size:12px}
+.poster.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:center;gap:4px;padding:8px;cursor:default}
+.frame{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;min-width:0}
+.frame .full{position:static;justify-self:start;margin:0 0 0 50%;transform:translateX(-50%);width:auto;max-width:none;height:calc((100cqw - 28px) / 1.52);padding:0;mix-blend-mode:multiply}
+.frame-name{color:#3b304a;font-size:12px;line-height:1.3;white-space:nowrap}
 #edition{position:absolute;top:10px;left:12px;color:#4d4660;font-size:12px;font-weight:700;pointer-events:none}
 #faceZoom{position:absolute;right:8px;bottom:8px;width:min(30%,132px);min-height:0;aspect-ratio:1;padding:0;background:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 14px #35244830}
 #faceZoom .lens{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#37314a;color:#fff;border:2px solid #fff}
@@ -104,7 +105,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stage{container-type:inline-size}
 .stage-actions{display:flex;gap:6px}
 #wearButtons{display:flex;flex:1;gap:4px;background:#ffffffb8;border-radius:12px;padding:3px;min-width:0}
-#wearButtons button{flex:1;min-width:0;min-height:40px;padding:0 4px;border:0;border-radius:9px;background:none;color:#3c3149;font-size:13px;line-height:1.25}
+#wearButtons button{flex:1;min-width:0;height:40px;min-height:0;white-space:nowrap;padding:0 4px;border:0;border-radius:9px;background:none;color:#3c3149;font-size:13px;line-height:1.25}
 #wearButtons button[aria-pressed=true],#compare[aria-pressed=true]{background:#37314a;color:#fff}
 #compare,#wearLock{min-height:46px;border:0;border-radius:12px;background:#ffffffb8;color:#3c3149;font-size:13px}
 #compare{padding:0 12px;white-space:nowrap}
@@ -113,6 +114,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 :is(#wearButtons button,#compare){position:relative}
 /* 固定中のボタンは色と小さな錠で示す */
 .stage-actions .held{background:#b4325a!important;color:#fff!important}
+.count{position:absolute;left:4px;top:2px;font-size:9px;font-weight:500;line-height:1.2}
 .held>.badge{position:absolute;right:3px;top:3px;width:10px;height:10px;stroke-width:2.6}
 @container (max-width:334px){
  .stage-actions{flex-wrap:wrap}
@@ -123,7 +125,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}
 .gallery button{position:relative;min-height:0;padding:0;aspect-ratio:1;border:2px solid #fff;border-radius:50%;background:#fff;overflow:hidden}
 .gallery button[aria-pressed=true]{border-color:#37314a;box-shadow:0 0 0 2px #37314a}
-.studio{min-width:0;align-self:center;padding:clamp(20px,3vw,40px)}
+/* 絵ごとの文字量で下のボタンが動かないよう、上端と各行の高さを決めておく */
+.studio{min-width:0;padding:clamp(20px,calc(50dvh - 330px),130px) clamp(20px,3vw,40px) 24px}
+:is(#mixName,#mixLine){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .studio h2{font-size:clamp(24px,2.5vw,32px);line-height:1.3;font-weight:900;letter-spacing:-.03em}
 #mixLine{color:var(--muted);font-size:14px}
 .picks-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;min-height:44px}
@@ -143,8 +147,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lock[aria-pressed=true]{color:#2b1420}}
 :root[data-theme=dark] .lock[aria-pressed=true]{color:#2b1420}
 .lock[aria-pressed=false] .latch{transform:translate(8px,0)}
-#hint{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
-#mixLook{font-size:14px;margin-top:12px}
+#hint{display:block;min-height:1.65em;margin-top:10px;font-size:13px;color:var(--muted)}
+#mixLook{font-size:14px;margin-top:14px;min-height:4.95em}
 .mix-bar{display:flex;gap:8px;margin-top:18px}
 .mix-bar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
 #reroll,#mixOpen{flex:1;padding-inline:8px;white-space:nowrap}
@@ -167,8 +171,8 @@ dialog::backdrop{background:#14111f99}
 #detailImage .image{height:min(62dvh,600px)}
 #detailImage .image img.portrait{padding:2% 0}
 #detailZoom{position:absolute;right:8px;bottom:8px;background:#ffffffe8;color:#37314a;border-color:#ddd8e4;border-radius:50%}
-.tabs{display:flex;gap:4px;margin-top:10px;background:var(--soft);border-radius:12px;padding:4px}
-.tabs button{flex:1;min-width:0;border:0;background:none;padding:0 4px;min-height:42px;font-size:13px;line-height:1.25;border-radius:9px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px;background:var(--soft);border-radius:12px;padding:4px}
+.tabs button{min-width:0;border:0;background:none;padding:0 2px;height:42px;min-height:0;font-size:13px;line-height:1.25;border-radius:9px}
 .tabs button[aria-selected=true]{background:var(--accent);color:var(--on)}
 .speech{font-size:17px;font-weight:700;line-height:1.5;margin-bottom:6px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -208,7 +212,7 @@ textarea{display:block;width:100%;min-height:210px;resize:vertical;background:va
 #picker{width:min(820px,calc(100% - 40px));height:min(760px,calc(100dvh - 40px))}
 .picker-tools{flex:none;display:grid;gap:8px;padding:10px 20px;border-bottom:1px solid var(--line)}
 .picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;padding:14px 20px calc(24px + env(safe-area-inset-bottom))}
-.option{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 6px;font-size:13px;line-height:1.4;font-weight:700;text-align:center;overflow-wrap:anywhere;content-visibility:auto;contain-intrinsic-size:auto 130px}
+.option{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 6px;font-size:13px;line-height:1.4;font-weight:700;text-align:center;overflow-wrap:anywhere}
 .option>span:last-child{text-wrap:balance}
 .option small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
 .option .pick-thumb{width:72px;height:72px}
@@ -223,6 +227,7 @@ textarea{display:block;width:100%;min-height:210px;resize:vertical;background:va
 footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);font-size:12px}
 
 /* ミックスを画面の高さいっぱいに使い、立ち絵を大きく見せる */
+@media(min-width:721px){#detail{height:min(940px,calc(100dvh - 40px))}}
 body:has(#listView[hidden]) footer{display:none}
 @media(min-width:721px){
  .mix{min-height:min(calc(100dvh - 110px),1150px)}
@@ -238,6 +243,8 @@ body:has(#listView[hidden]) footer{display:none}
 @media(max-width:1050px){
  .finder .wrap{display:flex;flex-direction:column;align-items:stretch}
  .finder-row{order:0}
+ .mix{grid-template-columns:minmax(0,48%) minmax(0,1fr)}
+ #hint{min-height:3.3em}
  .grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}
 }
 
@@ -258,7 +265,7 @@ body:has(#listView[hidden]) footer{display:none}
  .chip b{display:none}
  #count{padding-block:9px 7px;font-size:12px}
  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:24px}
- .card{border-radius:11px;scroll-margin:120px 0 80px;contain-intrinsic-size:auto 220px}
+ .card{border-radius:11px;scroll-margin:120px 0 80px}
  .card .image{aspect-ratio:2/3}
  .card .image img.portrait{height:145%}
  .card-body{padding:6px 7px 8px}
@@ -275,7 +282,7 @@ body:has(#listView[hidden]) footer{display:none}
  #faceZoom{width:104px}
  #wearButtons button{padding:0 1px}
  #compare{padding:0 9px}
- :is(#wearButtons,.tabs) button{text-wrap:balance}
+ .tabs button{text-wrap:balance}
  .gallery{display:flex;overflow-x:auto;gap:8px;margin-inline:-12px;padding:3px 12px;scrollbar-width:none}
  .gallery::-webkit-scrollbar{display:none}
  .gallery button{flex:none;width:50px}
@@ -305,7 +312,10 @@ body:has(#listView[hidden]) footer{display:none}
  .picker-grid.text{grid-template-columns:repeat(2,minmax(0,1fr))}
  footer{padding-block:14px;text-align:center}
 }
+@media(max-width:380px){#mixLook{min-height:6.6em}}
 @media(max-width:350px){
+ #hint{min-height:4.95em}
+ #mixLook{min-height:8.25em}
  .lock{width:52px}
  #toolsOpen span{display:none}
  .wear-pick{font-size:0;gap:0;padding-left:6px}
@@ -350,12 +360,12 @@ body:has(#listView[hidden]) footer{display:none}
     <div class="picks-head"><h3>条件を選ぶ</h3><button type="button" id="unlockAll" hidden>固定をすべて外す</button></div>
     <div class="picks" id="picks"></div>
     <span id="hint" role="status"></span>
-    <p id="mixLook"></p>
     <div class="mix-bar">
       <button type="button" class="icon" id="undo" aria-label="ひとつ前の絵に戻る" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
       <button type="button" class="primary" id="reroll"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4-3m6-7c1-1 2-2 3-2h3m-3-3 3 3-3 3"/></svg>シャッフル</button>
       <button type="button" id="mixOpen">詳細・プロンプト</button>
     </div>
+    <p id="mixLook"></p>
   </div>
 </div></div></section>
 </main>
@@ -3559,12 +3569,12 @@ const portraitCenters={
   No11:[44,12],No13:[50,15],'No13-casual':[50,15],
   'No15-casual':[60,14],No15:[50,14],No17:[55,13],'No17-casual':[55,13],
   'No23-casual':[56,12],'No26-club':[64,14],No26:[63,13],
-  'No27-club':[58,12],No27:[61,12],'No32-casual':[44,21],
+  'No27-club':[58,12],No27:[61,12],'No32-casual':[44,15],
   'No34-club':[43,14],No34:[42,14],No36:[56,15],'No36-casual':[56,15],
   'No39-lesson':[55,14],No39:[55,14],No40:[44,13],'No42-casual':[48,15],
   'No45-casual':[44,12],No46:[55,15],'No46-casual':[54,15],No49:[55,14],
   'Mix02-alt':[55,12],Mix04:[56,11],'Mix04-alt':[56,11],
-  'Mix05-alt':[62,12],Mix07:[56,12],Mix09:[55,13],'Mix09-alt':[54,13],
+  'Mix05-alt':[62,10],Mix07:[56,12],Mix09:[55,13],'Mix09-alt':[54,13],
   Mix11:[57,12],'Mix12-alt':[44,12],Mix13:[56,14],
   Mix15:[51,14], 'Mix15-alt':[52,14],Mix17:[57,14],'Mix17-alt':[57,14],
   Mix18:[55,13],'Mix18-alt':[55,13],Mix20:[43,13],
@@ -3643,6 +3653,12 @@ function reroll(){
   const scene=controls[3].select;
   selectIllustration(pick,locked(3)?scene.selectedIndex:otherIndex(scene));
 }
+// Everyone gets the same four buttons, so nothing moves while shuffling. The
+// three characters with a fifth outfit (ジャージ, レッスン着, 巫女装束) keep it
+// behind 部活: pressing that button again switches between the two.
+const wearKinds=['制服','私服','体操服','部活'];
+const wearSlots=d=>wearKinds.map(kind=>d.outfits.filter(x=>wearKind(x.name)===kind)
+  .sort((x,y)=>(y.name===kind)-(x.name===kind)));
 function currentMix(outfit=null){
   const [a,b,c,s]=controls.map(x=>x.select.selectedIndex);
   const person=personalities[a],face=DATA[b],{d,o}=outfit?wardrobe.find(w=>w.o===outfit):wardrobe[c];
@@ -3673,25 +3689,19 @@ function renderMix(){
   set('mixLook',note+face.hair+'、'+face.eyes+'。'+pose+'。');
   set('edition',slot<0?'図鑑 No.'+d.no:'作例 '+(slot+1)+' / '+concepts.length);
   renderPicks(m);
-  // Same order for everyone, so the buttons stay put while shuffling.
-  const place=x=>x.name.includes('制服')?0:1+['私服','体操服','部活'].indexOf(x.name)||9;
-  const outfits=[...drawnOutfits(m)].sort((x,y)=>place(x)-place(y));
-  if(outfits.length<2&&comparing)setComparing(false);
-  $('compare').disabled=outfits.length<2;
-  $('wearButtons').replaceChildren(...outfits.map(outfit=>{
-    const b=el('button','',outfit.name);
+  const slots=wearSlots(d), onShow=slots.map(set=>set.includes(o)?o:set[0]);
+  $('wearButtons').replaceChildren(...slots.map((set,i)=>{
+    const outfit=onShow[i], on=!comparing&&outfit===o, b=el('button','',wearKinds[i]);
+    const at=set.indexOf(outfit), next=on?set[(at+1)%set.length]:outfit;
     b.type='button';
-    b.setAttribute('aria-pressed',String(!comparing&&outfit===o));
-    b.setAttribute('aria-label',outfit.name+'を見る');
-    b.onclick=()=>{setComparing(false);chooseWear(outfit)};
+    b.setAttribute('aria-pressed',String(on));
+    b.setAttribute('aria-label',next.name+'を見る');
+    if(set.length>1)b.append(el('span','count',(at+1)+'/'+set.length));
+    b.onclick=()=>{setComparing(false);chooseWear(next)};
     return b;
   }));
   renderWearLock();
-  [...$('gallery').children].forEach((b,i)=>{
-    const on=i===slot;
-    b.setAttribute('aria-pressed',String(on));
-    if(on)$('gallery').scrollTo({left:b.offsetLeft-$('gallery').clientWidth/2+b.offsetWidth/2});
-  });
+  [...$('gallery').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===slot)));
   const poster=$('poster');
   poster.classList.toggle('pair',comparing);
   const zoom=$('faceZoom');
@@ -3705,14 +3715,12 @@ function renderMix(){
   }
   if(comparing){
     // Every outfit drawn for this character, side by side.
-    poster.style.gridTemplateColumns=`repeat(${outfits.length},minmax(0,1fr))`;
-    poster.replaceChildren(...outfits.map(outfit=>currentMix(outfit)).map(look=>{
+    poster.replaceChildren(...onShow.map(outfit=>currentMix(outfit)).map(look=>{
       const frame=el('span','frame');
-      frame.append(mixImage(look,'full'),el('span','frame-name',look.o.name));
+      frame.append(mixImage(look,'full'),el('span','frame-name',look.o.name.includes('制服')?'制服':look.o.name));
       return frame;
     }));
   }else{
-    poster.style.gridTemplateColumns='';
     const img=mixImage(m,'full'), token=++posterToken;
     const show=()=>{if(token===posterToken)poster.replaceChildren(img)};
     if(img.complete&&img.naturalWidth)show();
@@ -4053,7 +4061,8 @@ $('saveLook').onclick=()=>{
   link.download=special.src.split('/').pop();
   link.click();
 };
-function renderTabs(){const frag=document.createDocumentFragment();const usable=active.mix?drawnOutfits(active.mix):active.d.outfits;active.d.outfits.forEach((o,i)=>{const b=el('button','',o.name);b.id=`tab-${i}`;b.setAttribute('role','tab');b.setAttribute('aria-controls','outfitPanel');b.setAttribute('aria-selected',String(i===index));b.hidden=!usable.includes(o);b.tabIndex=i===index?0:-1;b.onclick=()=>selectTab(i);b.onkeydown=e=>{const order=usable.map(x=>active.d.outfits.indexOf(x)),at=order.indexOf(i),n=order.length;let j;if(e.key==='ArrowRight')j=order[(at+1)%n];else if(e.key==='ArrowLeft')j=order[(at-1+n)%n];else if(e.key==='Home')j=order[0];else if(e.key==='End')j=order[n-1];else return;e.preventDefault();selectTab(j);$('tabs').children[j].focus()};frag.append(b)});$('tabs').replaceChildren(frag);$('outfitPanel').setAttribute('aria-labelledby',`tab-${index}`)}
+const wearOrder=o=>o.name.includes('制服')?0:['','私服','体操服','部活'].indexOf(o.name)+1||9;
+function renderTabs(){const frag=document.createDocumentFragment();const usable=active.mix?drawnOutfits(active.mix):active.d.outfits;active.d.outfits.forEach((o,i)=>{const b=el('button','',o.name);b.id=`tab-${i}`;b.style.order=wearOrder(o);b.setAttribute('role','tab');b.setAttribute('aria-controls','outfitPanel');b.setAttribute('aria-selected',String(i===index));b.hidden=!usable.includes(o);b.tabIndex=i===index?0:-1;b.onclick=()=>selectTab(i);b.onkeydown=e=>{const order=[...usable].sort((x,y)=>wearOrder(x)-wearOrder(y)).map(x=>active.d.outfits.indexOf(x)),at=order.indexOf(i),n=order.length;let j;if(e.key==='ArrowRight')j=order[(at+1)%n];else if(e.key==='ArrowLeft')j=order[(at-1+n)%n];else if(e.key==='Home')j=order[0];else if(e.key==='End')j=order[n-1];else return;e.preventDefault();selectTab(j);$('tabs').children[j].focus()};frag.append(b)});$('tabs').replaceChildren(frag);$('outfitPanel').setAttribute('aria-labelledby',`tab-${index}`)}
 function selectTab(i){
   index=i;
   if(active.mix){
