@@ -103,12 +103,26 @@ with sync_playwright() as pw:
         const pair = [...document.querySelectorAll('#poster .frame > img')].map(x => x.src);
         if (pair.length < 2 || new Set(pair).size !== pair.length || !pair.includes(now))
           throw Error('Compare failed for ' + now);
-        if (pair.length !== $('wearButtons').children.length) throw Error('Outfit buttons: ' + now);
+        // Never another girl: one mix example, or one catalog character.
+        const who = src => src.match(/(Mix|No)([0-9]+)/)[0];
+        if (pair.some(src => who(src) !== who(now))) throw Error('Another character beside ' + now);
+        if (pair.length !== (shown.slot < 0 ? $('wearButtons').children.length : 2)) throw Error('Frames: ' + now);
         $('compare').click();
       }
       return results;
     }""", len(files))
     assert set(drawn) == files, files.difference(drawn)
+
+    # An outfit a mix example lacks comes from the character with the same face.
+    page.evaluate("""() => {
+      for (let i = 0; i < concepts.length; i++) for (let k = 0; k < 4; k++) {
+        useConcept(i);
+        const face = shown.h;
+        $('wearButtons').children[k].click();
+        if (shown.slot !== i && shown.w !== face) throw Error('Another character: example ' + (i + 1));
+        if (wearKind(shown.o) !== wearKinds[k]) throw Error('Outfit button ' + k + ': example ' + (i + 1));
+      }
+    }""")
 
     # Every choice offered in the picker shows a picture with that trait.
     page.evaluate("""async () => {
@@ -164,6 +178,13 @@ with sync_playwright() as pw:
             .filter(key => spots[key]?.size !== 1);
         }""")
         assert not moved, (width, moved)
+        if width > 720:
+            # The picture gets the room, and nothing in the side panel is cut off.
+            stage, panel, cut = page.evaluate("""() => [
+              document.querySelector('.stage').offsetWidth, document.querySelector('.studio').offsetWidth,
+              [...document.querySelectorAll('.studio button')].filter(b => b.offsetWidth && b.scrollWidth > b.clientWidth + 1).length +
+              (document.querySelector('.mix-bar').scrollWidth > document.querySelector('.mix-bar').clientWidth)]""")
+            assert panel <= 340 and stage > panel * 1.6 and not cut, (width, stage, panel, cut)
     page.set_viewport_size({"width": 390, "height": 844})
 
     # The outfit lock keeps the outfit, or the side-by-side view, on show.
@@ -189,7 +210,7 @@ with sync_playwright() as pw:
         for (let i = 0; i < 20; i++) {
           $('reroll').click();
           const frames = document.querySelectorAll('#poster .frame').length, m = currentMix();
-          if (!comparing || frames !== 4) throw Error('Comparison not kept: ' + kind);
+          if (!comparing || frames !== (shown.slot < 0 ? 4 : 2)) throw Error('Comparison not kept: ' + kind);
           if (m.face === person) throw Error('Same character: ' + person.name);
           person = m.face;
         }
@@ -225,7 +246,7 @@ with sync_playwright() as pw:
     slow.route("**/*.webp", lambda route: (slow.wait_for_timeout(150), route.continue_()))
     slow.goto(site.rstrip("/") + "/?look=3&compare=1", wait_until="load")
     slow.wait_for_timeout(600)
-    assert slow.locator("#poster .frame").count() == 4
+    assert slow.locator("#poster .frame").count() == slow.evaluate("shown.slot < 0 ? 4 : 2")
     slow.close()
 
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")

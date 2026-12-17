@@ -82,16 +82,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stage{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 20px;min-width:0;
  background:linear-gradient(130deg,color-mix(in srgb,var(--mix1) 26%,white),color-mix(in srgb,var(--mix2) 16%,white))}
 .stage-view{position:relative;flex:1;display:flex;flex-direction:column}
-.poster{position:relative;flex:1;contain:size;width:100%;min-height:420px;padding:0;border:0;border-radius:14px;background:#fff;overflow:hidden;cursor:zoom-in}
+.poster{position:relative;flex:1;container-type:size;width:100%;min-height:420px;padding:0;border:0;border-radius:14px;background:#fff;overflow:hidden;cursor:zoom-in}
 /* 縦横比の違う絵でも人物の大きさと位置が変わらないよう、高さを基準に収める */
 .poster .full{position:absolute;inset:0;margin:auto;width:100%;height:min(100%,calc(100cqw / .49));object-fit:contain;padding-block:2%}
 .poster.closeup .full{object-fit:cover;object-position:50% 0;padding:0;height:100%}
 .poster.zoomed{min-height:76svh}
 .poster.zoomed,.poster.closeup{cursor:zoom-out}
-.poster.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:center;gap:4px;padding:8px;cursor:default}
+/* 見比べる：同じ人物の絵を、枠いっぱいの同じ大きさで並べる */
+.poster.pair{cursor:default}
+.frames{position:absolute;inset:8px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-content:center;gap:4px}
 .frame{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;min-width:0}
-.frame .full{position:static;justify-self:start;margin:0 0 0 50%;transform:translateX(-50%);width:auto;max-width:none;height:calc((100cqw - 28px) / 1.52);padding:0;mix-blend-mode:multiply}
+.frame .full{position:static;justify-self:start;margin:0 0 0 50%;transform:translateX(-50%);width:auto;max-width:none;height:min(calc((100cqw - 28px) / var(--n) / .38),calc(100cqh - 46px));padding:0;mix-blend-mode:multiply}
 .frame-name{color:#3b304a;font-size:12px;line-height:1.3;white-space:nowrap}
+/* 縦長の枠では2段にして大きく見せる */
+@container (max-aspect-ratio:7/10){
+ .frames.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 4px}
+ .frames.four .frame .full{height:min(calc((100cqw - 20px) / .84),calc(50cqh - 42px))}
+}
 #edition{position:absolute;top:10px;left:12px;color:#4d4660;font-size:12px;font-weight:700;pointer-events:none}
 #faceZoom{position:absolute;right:8px;bottom:8px;width:min(30%,132px);min-height:0;aspect-ratio:1;padding:0;background:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 14px #35244830}
 #faceZoom .lens{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#37314a;color:#fff;border:2px solid #fff}
@@ -124,9 +131,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 }
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}
 .gallery button{position:relative;min-height:0;padding:0;aspect-ratio:1;border:2px solid #fff;border-radius:50%;background:#fff;overflow:hidden}
-.gallery button[aria-pressed=true]{border-color:#37314a;box-shadow:0 0 0 2px #37314a}
+.gallery button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#galleryTitle{display:none}
 /* 絵ごとの文字量で下のボタンが動かないよう、上端と各行の高さを決めておく */
-.studio{min-width:0;padding:clamp(20px,calc(50dvh - 330px),130px) clamp(20px,3vw,40px) 24px}
+.studio{min-width:0}
 :is(#mixName,#mixLine){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .studio h2{font-size:clamp(24px,2.5vw,32px);line-height:1.3;font-weight:900;letter-spacing:-.03em}
 #mixLine{color:var(--muted);font-size:14px}
@@ -226,25 +234,44 @@ textarea{display:block;width:100%;min-height:210px;resize:vertical;background:va
 #tools h3{font-size:14px;margin:20px 0 4px}
 footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);font-size:12px}
 
-/* ミックスを画面の高さいっぱいに使い、立ち絵を大きく見せる */
-@media(min-width:721px){#detail{height:min(940px,calc(100dvh - 40px))}}
 body:has(#listView[hidden]) footer{display:none}
+/* ---------- PC・タブレット：絵を広く、設定は右の細い列に ---------- */
 @media(min-width:721px){
- .mix{min-height:min(calc(100dvh - 110px),1150px)}
- .poster{min-height:340px}
-}
-/* 高さの低い画面では作例を横スクロールの1列にする */
-@media(min-width:721px) and (max-height:850px){
- .gallery{display:flex;overflow-x:auto;margin-inline:-20px;padding:3px 20px;scrollbar-width:thin}
- .gallery button{flex:none;width:46px}
+ .top .wrap{min-height:56px;max-width:1800px;padding-inline:24px}
+ #mixView>.wrap{max-width:1800px;padding-inline:12px}
+ .mix{grid-template-columns:minmax(0,1fr) clamp(296px,24vw,340px);height:calc(100dvh - 81px - env(safe-area-inset-top));min-height:540px;margin:12px 0}
+ .stage{padding:12px;gap:10px}
+ .poster{min-height:0}
+ /* 押すと上半身を大きく見せる */
+ .poster.zoomed .full{inset:0 0 auto;height:165%}
+ .stage-actions{width:100%;max-width:620px;margin-inline:auto}
+ .studio{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 0;scrollbar-width:thin}
+ .studio>*{flex:none}
+ .studio h2{font-size:21px}
+ .picks-head{margin-top:6px;min-height:38px}
+ .picks{grid-template-columns:minmax(0,1fr);gap:6px}
+ .pick{gap:5px}
+ .pick-open{min-height:46px;gap:8px;padding:3px 8px 3px 6px}
+ .pick-thumb{width:36px;height:36px;font-size:12px}
+ .pick-text small{font-size:10px}
+ .pick-text b{font-size:13px}
+ .lock{width:46px;min-height:46px;font-size:10px}
+ #hint{min-height:3.3em;margin-top:8px;font-size:12px}
+ .mix-bar{position:sticky;bottom:0;order:9;gap:6px;margin:auto -14px 0;padding:10px 14px 12px;background:var(--surface);border-top:1px solid var(--line);z-index:1}
+ .mix-bar button{min-height:46px}
+ .mix-bar button:not(.icon){flex:1 1 auto;min-width:0;font-size:clamp(12px,.95vw,13px);padding-inline:4px;gap:5px}
+ #faceZoom{width:min(28%,230px)}
+ #mixLook{order:1;min-height:8em;margin-top:8px;font-size:13px;line-height:1.6}
+ #galleryTitle{display:block;order:2;margin:10px 0 6px;font-size:14px}
+ .gallery{order:3;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:2px 2px 14px}
+ #detail{height:min(1000px,calc(100dvh - 32px));max-height:none}
+ #detailImage .image{height:calc(min(1000px,100dvh - 32px) - 232px)}
 }
 
 /* ---------- タブレット ---------- */
 @media(max-width:1050px){
  .finder .wrap{display:flex;flex-direction:column;align-items:stretch}
  .finder-row{order:0}
- .mix{grid-template-columns:minmax(0,48%) minmax(0,1fr)}
- #hint{min-height:3.3em}
  .grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr))}
 }
 
@@ -283,7 +310,7 @@ body:has(#listView[hidden]) footer{display:none}
  #wearButtons button{padding:0 1px}
  #compare{padding:0 9px}
  .tabs button{text-wrap:balance}
- .gallery{display:flex;overflow-x:auto;gap:8px;margin-inline:-12px;padding:3px 12px;scrollbar-width:none}
+ .gallery{display:flex;overflow-x:auto;gap:8px;margin:0 -12px 8px;padding:3px 12px;scrollbar-width:none}
  .gallery::-webkit-scrollbar{display:none}
  .gallery button{flex:none;width:50px}
  .studio{padding:14px 12px 20px}
@@ -352,9 +379,10 @@ body:has(#listView[hidden]) footer{display:none}
       <button type="button" id="faceZoom" aria-label="表情を拡大" aria-pressed="false"><span class="lens" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></span><span class="return">全身に戻る</span></button>
     </div>
     <div class="stage-actions"><div id="wearButtons" role="group" aria-label="服装の切り替え"></div><button type="button" id="compare" aria-pressed="false">見比べる</button><button type="button" id="wearLock" aria-pressed="false"></button></div>
-    <div class="gallery" id="gallery" role="group" aria-label="描き下ろしの作例28組"></div>
   </div>
   <div class="studio">
+    <div class="gallery" id="gallery" role="group" aria-label="描き下ろしの作例28組"></div>
+    <h3 id="galleryTitle">作例から選ぶ</h3>
     <h2 id="mixName" aria-live="polite"></h2>
     <p id="mixLine"></p>
     <div class="picks-head"><h3>条件を選ぶ</h3><button type="button" id="unlockAll" hidden>固定をすべて外す</button></div>
@@ -3536,19 +3564,27 @@ function showChoice(i){
   selectIllustration(pool.reduce((best,look)=>score(look)>score(best)?look:best),scene);
 }
 // Every outfit of the current wearer gets a button (制服・私服・体操服・部活).
-// Mix examples only have special art for two outfits; the rest fall back to
-// the wearer's own catalog illustration in currentMix()/chooseWear().
+// Mix examples have their own art for two outfits; for the others see lookFor().
 function drawnOutfits({d}){
   return d.outfits;
 }
-// Keep the character when the outfit is drawn for her; otherwise show the
-// outfit's own catalog illustration.
-function chooseWear(outfit){
-  const {person,face}=currentMix(),{d}=wardrobe.find(w=>w.o===outfit);
-  const look=artByKey.get(lookKey({p:+person.no,h:+face.no,w:+d.no,o:outfit.name}))||
-    illustrations.find(x=>x.slot<0&&x.w===+d.no&&x.o===outfit.name);
-  selectIllustration(look,controls[3].select.selectedIndex);
+// Keep the character when the outfit is drawn for her. A mix example without it
+// moves to the catalog character with the same hair, eyes and accessory, rather
+// than to the one who lent the clothes.
+function lookFor(outfit){
+  const {person,face,d,slot}=currentMix();
+  const drawn=artByKey.get(lookKey({p:+person.no,h:+face.no,w:+d.no,o:outfit.name}));
+  if(drawn)return drawn;
+  const own=slot<0?d:face, kind=wearKind(outfit.name);
+  const same=own.outfits.find(x=>x.name===outfit.name)||own.outfits.find(x=>wearKind(x.name)===kind);
+  return illustrations.find(x=>x.slot<0&&x.w===+own.no&&x.o===same.name);
 }
+// Only pictures of the very character on show belong side by side.
+function comparable(m,outfits){
+  return m.slot<0?outfits:m.d.outfits.filter(o=>artByKey.has(lookKey({p:+m.person.no,h:+m.face.no,w:+m.d.no,o:o.name})))
+    .sort((x,y)=>wearOrder(x)-wearOrder(y));
+}
+function chooseWear(outfit){selectIllustration(lookFor(outfit),controls[3].select.selectedIndex)}
 function selectIllustration(look,scene){
   if(!look)return;
   const p=personalities.indexOf(byId(look.p)),h=DATA.indexOf(byId(look.h)),
@@ -3716,12 +3752,14 @@ function renderMix(){
   // A picture still loading for the last view must not replace this one.
   const token=++posterToken;
   if(comparing){
-    // Every outfit drawn for this character, side by side.
-    poster.replaceChildren(...onShow.map(outfit=>currentMix(outfit)).map(look=>{
+    const same=comparable(m,onShow), frames=el('span','frames'+(same.length===4?' four':''));
+    frames.style.setProperty('--n',same.length);
+    frames.append(...same.map(outfit=>currentMix(outfit)).map(look=>{
       const frame=el('span','frame');
       frame.append(mixImage(look,'full'),el('span','frame-name',look.o.name.includes('制服')?'制服':look.o.name));
       return frame;
     }));
+    poster.replaceChildren(frames);
   }else{
     const img=mixImage(m,'full');
     const show=()=>{if(token===posterToken)poster.replaceChildren(img)};
