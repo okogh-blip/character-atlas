@@ -203,7 +203,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
   #quickShuffle svg{width:15px;height:15px}
 }
 </style></head><body>
-<header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">70の属性と142のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全142コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
+<header><div class="wrap"><div class="mast"><div><div class="eyebrow">CHARACTER DESIGN / REFERENCE FILE</div><h1>女子高生キャラ属性図鑑</h1><p class="lead">70の属性と147のコーデから、性格・髪・服・シーンを組み合わせてキャラクターを作ろう。</p></div><div class="aux"><div class="stats" id="stats"></div><details id="tools"><summary>画像の管理</summary><div class="actions"><button id="importBtn">画像をまとめて読み込む</button><button id="clearBtn">読み込んだ画像を消す</button><input id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.webp" hidden></div><p id="imageStatus" class="status" role="status"></p><details class="image-help"><summary>画像の設定方法</summary>全147コーデそれぞれに立ち絵があります。コーデごとに別の画像を設定するには、HTMLと同じ場所に images フォルダを作り、No01_制服.png のように保存してください。PNG → JPG → WEBP の順に参照します。まとめて読み込む場合も同じファイル名を使用します。詳細画面では名前を変更せずに画像を登録できます。登録画像は端末・ブラウザごとの保存です。PCとスマホで共有するには、保存した画像をGitHubの images フォルダに追加してください。<br>ローカルサーバーで追加した画像が反映されない場合は、<button type="button" id="scanOutfits">images フォルダを確認</button></details></details></div></div></div></header>
 <main><div class="wrap">
 <section class="mix" id="mix" aria-label="属性ミックス">
   <div class="stage">
@@ -241,7 +241,7 @@ h1{font-size:clamp(23px,3.1vw,36px);margin:4px 0}
     <span class="hint" id="hint" role="status"></span>
   </div>
 </section></div>
-<section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 70 TYPES · 142 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
+<section class="filters" aria-label="絞り込み"><div class="wrap filter-row"><div class="chips" id="chips"></div><input class="search" id="search" type="search" aria-label="キーワード検索" placeholder="属性・服装・口調などを検索"></div></section><div class="wrap"><div class="results"><h2>キャラクターファイル</h2><select class="viewMode" id="viewMode" aria-label="一覧の服装"><option value="auto">ミックス表示</option><option value="school">制服優先</option><option value="other">私服・部活優先</option><option value="club">部活・レッスン優先</option></select><span id="count" role="status"></span></div><div class="grid" id="grid"></div></div></main><footer><div class="wrap">CHARACTER ATTRIBUTE ATLAS / 70 TYPES · 147 OUTFITS　｜　オフライン対応・創作用設定資料</div></footer>
 <dialog id="detail" aria-labelledby="detailName"><div class="dialog-head"><div><div class="meta" id="detailMeta"></div><h2 id="detailName"></h2></div><button class="close" id="closeBtn" aria-label="詳細を閉じる">閉じる ×</button></div><div class="dialog-body"><div class="detail-visual"><div id="detailImage"></div><p class="caption" id="imageFilename"></p><div class="reference-actions"><button id="detailWear" hidden>着替える</button><button id="saveLook" hidden>立ち絵を保存</button><a id="referenceSearch" target="_blank" rel="noopener noreferrer">参考画像を検索 ↗</a><button id="singleImport" type="button">このコーデに画像を登録</button><button id="exportImage" type="button" disabled>共有用画像を保存</button><input id="singleFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div><p class="caption" id="singleStatus" role="status">検索結果は参考用です。公開には利用許諾を確認してください。</p></div><div class="detail-info"><p id="detailDesc"></p><div id="mixDetail"></div><div class="tabs" id="tabs" role="tablist" aria-label="コーデ"></div><div id="outfitPanel" role="tabpanel"><h3 class="section-title">アイテム一覧</h3><table class="items"><tbody id="items"></tbody></table><h3 class="section-title">着こなしのポイント</h3><p class="point" id="point"></p></div><details class="study"><summary>参考キャラクターとデザインのヒント</summary><div id="sources"></div></details><h3 class="section-title">画像生成プロンプト</h3><div class="controls"><label>構図<select id="composition"><option value="全身">全身</option><option value="膝から上">膝上</option><option value="胸から上のバストアップ">バストアップ</option></select></label><label>背景<select id="background"><option value="simple">シンプル（テーマ色系）</option><option>放課後の教室</option><option>桜並木の通学路</option><option>落書きのある街角</option><option>夕焼けの屋上</option></select></label></div><label class="check"><input type="checkbox" id="quality" checked>高品質な仕上げを付ける</label><textarea id="prompt" readonly aria-label="画像生成プロンプト"></textarea><div class="copy-row"><button class="primary" id="copyBtn">プロンプトをコピー</button><span class="status" id="copyStatus" role="status"></span></div></div></div></dialog>
 <script>
 'use strict';
@@ -1681,6 +1681,11 @@ const DATA = [
         "name": "私服",
         "clothes": "淡い水色のニットカーディガン、白いワンピース、ベージュのショルダーバッグ、白のスニーカー",
         "point": "淡い色でまとめた、のんびり休日コーデ。"
+      },
+      {
+        "name": "体操服",
+        "clothes": "白い半袖体操服シャツ、紺色のハーフパンツ、白い運動靴",
+        "point": "体育の時間もマイペース。笑顔で軽く手を振る。"
       }
     ]
   },
@@ -1709,6 +1714,11 @@ const DATA = [
         "name": "私服",
         "clothes": "白シャツ、エンジ色のカーディガン、ひざ丈のチェック柄プリーツスカート、紺のハイソックス、黒のローファー、手帳",
         "point": "休日でもきっちり。色数を絞った上品コーデ。"
+      },
+      {
+        "name": "体操服",
+        "clothes": "白い半袖体操服シャツ、紺色のハーフパンツ、白い運動靴",
+        "point": "体操服もきっちり着こなす。準備運動は完璧。"
       }
     ]
   },
@@ -1737,6 +1747,11 @@ const DATA = [
         "name": "私服",
         "clothes": "黄色いパーカー、白いTシャツ、ひざ丈のデニムスカート、白のソックス、白のスニーカー",
         "point": "動きやすくて明るい、笑い転げても大丈夫なコーデ。"
+      },
+      {
+        "name": "体操服",
+        "clothes": "白い半袖体操服シャツ、紺色のハーフパンツ、白い運動靴",
+        "point": "体育祭では応援で大笑い。元気いっぱい。"
       }
     ]
   },
@@ -1765,6 +1780,11 @@ const DATA = [
         "name": "私服",
         "clothes": "生成り色のレース付きブラウス、若草色のロングスカート、茶色い編み上げブーツ、かごバッグ",
         "point": "自然素材でまとめた森歩きコーデ。"
+      },
+      {
+        "name": "体操服",
+        "clothes": "白い半袖体操服シャツ、紺色のハーフパンツ、白い運動靴",
+        "point": "校庭の緑に囲まれてほっとする体育の時間。"
       }
     ]
   },
@@ -1793,6 +1813,11 @@ const DATA = [
         "name": "私服",
         "clothes": "臙脂色の羽織風カーディガン、白いブラウス、和柄のひざ丈スカート、黒のショートブーツ、和柄の巾着",
         "point": "羽織と和柄スカートで今風にまとめた和モダンコーデ。"
+      },
+      {
+        "name": "体操服",
+        "clothes": "白い半袖体操服シャツ、紺色のハーフパンツ、白い運動靴",
+        "point": "体操服でも椿の髪飾りは外さない。"
       }
     ]
   },
@@ -2231,7 +2256,7 @@ async function dbAction(mode,fn){const db=await dbPromise;if(!db)throw Error('st
 function storedURL(key){if(!imageCache.has(key))return null;if(!urls.has(key))urls.set(key,URL.createObjectURL(imageCache.get(key)));return urls.get(key)}
 // The original NoNN images are still the school (or main club) outfits.
 const portraitOutfit = d => d.outfits.find(o=>o.name.includes('制服')) || d.outfits[0];
-const suffixes={'私服':'casual','部活':'club','ジャージ':'track','レッスン着':'lesson','巫女装束':'shrine'};
+const suffixes={'私服':'casual','部活':'club','ジャージ':'track','レッスン着':'lesson','巫女装束':'shrine','体操服':'gym'};
 function portraitPath(d,o=portraitOutfit(d)){
   const variant=o===portraitOutfit(d)?'':'-'+suffixes[o.name];
   return 'assets/images/No'+d.no+variant+'.webp';
