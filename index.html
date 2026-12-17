@@ -3486,10 +3486,11 @@ function showChoice(i){
   const score=look=>traits.filter(has=>has(look)).length;
   selectIllustration(pool.reduce((best,look)=>score(look)>score(best)?look:best),scene);
 }
-// Outfits drawn for the same personality, hairstyle and wearer. Mix examples
-// have two; offering the rest would swap in a different character.
-function drawnOutfits({person,face,d}){
-  return d.outfits.filter(o=>artByKey.has(lookKey({p:+person.no,h:+face.no,w:+d.no,o:o.name})));
+// Every outfit of the current wearer gets a button (制服・私服・体操服・部活).
+// Mix examples only have special art for two outfits; the rest fall back to
+// the wearer's own catalog illustration in currentMix()/chooseWear().
+function drawnOutfits({d}){
+  return d.outfits;
 }
 // Keep the character when the outfit is drawn for her; otherwise show the
 // outfit's own catalog illustration.
@@ -3608,7 +3609,8 @@ function currentMix(outfit=null){
   const person=personalities[a],face=DATA[b],{d,o}=outfit?wardrobe.find(w=>w.o===outfit):wardrobe[c];
   const scene=scenes[s][0];
   // A different background does not change the character's identity.
-  const special=artByKey.get(lookKey({p:+person.no,h:+face.no,w:+d.no,o:o.name}));
+  const special=artByKey.get(lookKey({p:+person.no,h:+face.no,w:+d.no,o:o.name}))||
+    illustrations.find(x=>x.slot<0&&x.w===+d.no&&x.o===o.name);
   const slot=special?.slot??-1;
   return {person,face,d,o,scene,pose:special?.pose,slot,special,art:!!special,second:!!special?.second};
 }
